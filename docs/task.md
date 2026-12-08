@@ -11,49 +11,49 @@
 ## Day 1 — Foundations and core-system
 
 ### D1-01
-- Status: TODO
+- Status: DONE
 - Task: Create the parent Maven POM and the core-system module.
 - Acceptance: The parent build compiles the core-system module.
 
 ### D1-02
-- Status: TODO
+- Status: DONE
 - Task: Add Docker Compose for Postgres.
 - Acceptance: Postgres starts from the image pgvector/pgvector:pg16 and accepts connections on port 5432.
 
 ### D1-03
-- Status: TODO
+- Status: DONE
 - Task: Add the Liquibase changelog for schema core.
 - Acceptance: The changelog creates core.customers, core.accounts, core.sims, core.transactions, core.tickets, and core.fee_rules, plus index ix_tx_account_created, with the columns in section 7.2.
 
 ### D1-04
-- Status: TODO
+- Status: DONE
 - Task: Load the section 7.5 seed in application code or a Liquibase data change, outside docs/database.sql.
 - Acceptance: The dev database has customers C-1001 through C-1005, 10 to 25 transactions for each customer, two identical BILL_PAY rows for C-1002 that are 90 seconds apart, and a C-1005 memo that contains the injection text in section 7.5.
 
 Section 7.5 does not give fee_rules rows.
 
 ### D1-05
-- Status: TODO
+- Status: DONE
 - Task: Add POST /api/v1/dev/reset-seed.
 - Acceptance: The dev profile restores the D1-04 seed, and the other profiles do not expose this path.
 
 ### D1-06
-- Status: TODO
+- Status: DONE
 - Task: Add the read API and require header X-API-Key on every core path.
 - Acceptance: curl lists the transactions for C-1002 and the body shows the duplicate BILL_PAY pair.
 
 ### D1-07
-- Status: TODO
+- Status: DONE
 - Task: Add POST /api/v1/sims/{simId}/block, POST /api/v1/disputes, and POST /api/v1/tickets.
 - Acceptance: A wrong-owner call returns 403 or 404, a repeated idempotencyKey does not create a second ticket, and the error body uses error, message, and traceId.
 
 ### D1-08
-- Status: TODO
+- Status: DONE
 - Task: Write CLAUDE.md.
 - Acceptance: The file lists the build commands and states that the model must not supply customerId.
 
 ### D1-09
-- Status: TODO
+- Status: DONE
 - Task: Create docs/ai-workflow.md.
 - Acceptance: The file has a place to record where AI help was fast, where it was wrong, and how the team caught it.
 
@@ -413,3 +413,21 @@ Section 7.5 does not give fee_rules rows.
 | Time | Task id | Old status | New status | Note |
 | --- | --- | --- | --- | --- |
 | 2026-12-08T23:05:21+05:30 | all |  | TODO | Task list created |
+| 2026-12-08T23:14:21+05:30 | D1-01 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-02 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-03 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-04 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-05 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-06 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-07 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-08 | TODO | DOING | Day 1 slice started |
+| 2026-12-08T23:14:21+05:30 | D1-09 | TODO | DOING | Day 1 slice started |
+| 2026-12-09T00:40:56+05:30 | D1-01 | DOING | DONE | Parent build compiles core-system |
+| 2026-12-09T00:40:56+05:30 | D1-02 | DOING | DONE | pgvector Postgres accepts port 5432 |
+| 2026-12-09T00:40:56+05:30 | D1-03 | DOING | DONE | Liquibase creates the core schema |
+| 2026-12-09T00:40:56+05:30 | D1-04 | DOING | DONE | Dev seed loads section 7.5 |
+| 2026-12-09T00:40:56+05:30 | D1-05 | DOING | DONE | Dev profile exposes reset-seed |
+| 2026-12-09T00:40:56+05:30 | D1-06 | DOING | DONE | Read API shows the C-1002 pair |
+| 2026-12-09T00:40:56+05:30 | D1-07 | DOING | DONE | Writes enforce owner and idempotency |
+| 2026-12-09T00:40:56+05:30 | D1-08 | DOING | DONE | CLAUDE.md lists build commands |
+| 2026-12-09T00:40:56+05:30 | D1-09 | DOING | DONE | AI workflow notes have three places |
