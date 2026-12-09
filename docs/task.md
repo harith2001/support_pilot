@@ -60,74 +60,74 @@ Section 7.5 does not give fee_rules rows.
 ## Day 2 — Agent basics and tool calling
 
 ### D2-01
-- Status: TODO
+- Status: DONE
 - Task: Create the agent-service module and a ChatClient call path.
 - Acceptance: The service starts and completes one model call.
 
 ### D2-02
-- Status: TODO
+- Status: DONE
 - Task: Add POST /api/auth/demo-login.
 - Acceptance: Body {customerId} for a seeded customer returns a demo JWT, and the API description states that this login is a demo.
 
 ### D2-03
-- Status: TODO
+- Status: DONE
 - Task: Add the Liquibase changelog for agent.conversations and agent.messages.
 - Acceptance: Those two tables match the columns in section 7.3.
 
 ### D2-04
-- Status: TODO
+- Status: DONE
 - Task: Store conversation memory and add GET /api/conversations/{id}.
 - Acceptance: The model receives at most the last 20 messages, and the history endpoint returns that conversation.
 
 ### D2-05
-- Status: TODO
+- Status: DONE
 - Task: Wire list_transactions and get_account_summary as direct tools.
 - Acceptance: Both tools read core-system for the authenticated customer, and this day does not call the MCP server.
 
 ### D2-06
-- Status: TODO
+- Status: DONE
 - Task: Add POST /api/chat as text/event-stream.
 - Acceptance: The question "what are my last transactions?" returns the seeded rows for the JWT customer in token events and ends with done.
 
 ### D2-07
-- Status: TODO
+- Status: DONE
 - Task: Add prompts/system.md from the section 9.4 draft.
 - Acceptance: The agent loads that file, and the file contains the eight rules from section 9.4.
 
 ## Day 3 — RAG
 
 ### D3-01
-- Status: TODO
+- Status: DOING
 - Task: Write the 15 knowledge files under kb/.
 - Acceptance: The files use doc_id values fees-limits, international-transfer, dispute-process, double-charge, sim-lost-stolen, sim-swap-security, kyc-tiers, account-limits, failed-transactions, data-roaming, bill-payments, fraud-awareness, complaints-sla, account-closure, and privacy-statement, each with front matter doc_id, title, version, and effective_date.
 
 ### D3-02
-- Status: TODO
+- Status: DOING
 - Task: Add the three knowledge traps from section 11.1.
 - Acceptance: Two documents share one fact, one document records an effective-date change, and one tested topic has no document.
 
 ### D3-03
-- Status: TODO
+- Status: DOING
 - Task: Add the Liquibase changelog for the section 7.4 RAG DDL.
 - Acceptance: The database has extension vector, schema rag, table rag.kb_chunks, and index ix_kb_chunks_embedding.
 
 ### D3-04
-- Status: TODO
+- Status: DOING
 - Task: Build the ingestion pipeline.
 - Acceptance: The job splits each file by heading and then to 500–800 tokens with 10–15 percent overlap, stores metadata doc_id, title, section, version, and source_file, embeds with MiniLM at 384 dimensions, and runs when rag.kb_chunks is empty.
 
 ### D3-05
-- Status: TODO
+- Status: DOING
 - Task: Add POST /api/admin/kb/reindex.
 - Acceptance: The dev-mode path rebuilds rag.kb_chunks from kb/.
 
 ### D3-06
-- Status: TODO
+- Status: DOING
 - Task: Add tool search_knowledge_base.
 - Acceptance: Retrieval uses cosine similarity, the HNSW index, topK 5, and a start threshold of 0.5, and the tool returns chunk text, doc_id, section, and score as untrusted data.
 
 ### D3-07
-- Status: TODO
+- Status: DOING
 - Task: Return citations and the unknown-topic answer.
 - Acceptance: A covered policy question cites the source document, and a topic with no document returns "I don't know".
 
@@ -431,3 +431,24 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T00:40:56+05:30 | D1-07 | DOING | DONE | Writes enforce owner and idempotency |
 | 2026-12-09T00:40:56+05:30 | D1-08 | DOING | DONE | CLAUDE.md lists build commands |
 | 2026-12-09T00:40:56+05:30 | D1-09 | DOING | DONE | AI workflow notes have three places |
+| 2026-12-09T10:06:00+05:30 | D2-01 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-02 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-03 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-04 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-05 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-06 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T10:06:00+05:30 | D2-07 | TODO | DOING | Day 2 slice started |
+| 2026-12-09T11:13:00+05:30 | D2-01 | DOING | DONE | Agent service completes one model call |
+| 2026-12-09T11:13:00+05:30 | D2-02 | DOING | DONE | Demo login returns a demo JWT |
+| 2026-12-09T11:13:00+05:30 | D2-03 | DOING | DONE | Liquibase creates the agent memory tables |
+| 2026-12-09T11:13:00+05:30 | D2-04 | DOING | DONE | Memory keeps the last 20 messages |
+| 2026-12-09T11:13:00+05:30 | D2-05 | DOING | DONE | Two read tools call core-system directly |
+| 2026-12-09T11:13:00+05:30 | D2-06 | DOING | DONE | Chat stream returns the seeded transactions |
+| 2026-12-09T11:13:00+05:30 | D2-07 | DOING | DONE | System prompt has the eight rules |
+| 2026-12-09T11:22:00+05:30 | D3-01 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-02 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-03 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-04 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-05 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-06 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T11:22:00+05:30 | D3-07 | TODO | DOING | Day 3 slice started |

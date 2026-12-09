@@ -25,3 +25,21 @@ The model must not supply customerId.
 Core-system listens on port 8081.
 
 The C-1002 account id is `11111111-1111-1111-1111-111111111002`.
+
+# Agent-service
+
+Run `mvnw.cmd -pl agent-service spring-boot:run` on Windows.
+
+Run `./mvnw -pl agent-service spring-boot:run` on Linux or macOS.
+
+Add `-Dspring-boot.run.profiles=dev` when you start the dev profile.
+
+Set `JAVA_HOME` to `C:\Program Files\Java\jdk-23` before `mvnw.cmd` on this machine. The default `JAVA_HOME` is JDK 18 and cannot compile release 21.
+
+Agent-service listens on port 8080.
+
+The dev JWT secret name is `JWT_SECRET`.
+
+The dev default JWT secret is `dev-jwt-secret-change-me` when `JWT_SECRET` is absent and the profile is `dev`.
+
+On this machine, host port 5432 is Windows PostgreSQL 18. Agent tests use Testcontainers. A manual run must set `DB_URL` to the Compose Postgres.

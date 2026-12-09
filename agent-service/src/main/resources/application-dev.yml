@@ -1,0 +1,5 @@
+agent:
+  jwt-secret: ${JWT_SECRET:dev-jwt-secret-change-me}
+
+core:
+  api-key: ${CORE_API_KEY:dev-core-key}

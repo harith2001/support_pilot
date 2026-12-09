@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/supportpilot}
+    username: supportpilot
+    password: "${DB_PASSWORD:supportpilot}"
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+agent:
+  jwt-secret: ${JWT_SECRET:}
+
+core:
+  base-url: ${CORE_BASE_URL:http://localhost:8081}
+  api-key: ${CORE_API_KEY:}
+
+llm:
+  api-key: ${LLM_API_KEY:}
+  provider: ${LLM_PROVIDER:anthropic}
+  model: ${LLM_MODEL:}

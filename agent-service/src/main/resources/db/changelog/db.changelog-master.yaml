@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-agent-schema
+      author: supportpilot
+      changes:
+        - sql:
+            splitStatements: false
+            sql: "CREATE SCHEMA IF NOT EXISTS agent"
+        - sql:
+            splitStatements: false
+            sql: "CREATE TABLE agent.conversations (id UUID PRIMARY KEY, customer_id VARCHAR(16) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+        - sql:
+            splitStatements: false
+            sql: "CREATE TABLE agent.messages (id BIGSERIAL PRIMARY KEY, conversation_id UUID NOT NULL REFERENCES agent.conversations(id), role VARCHAR(12) NOT NULL, content TEXT, tool_calls_json JSONB, tool_call_id VARCHAR(64), created_at TIMESTAMPTZ NOT NULL DEFAULT now())"

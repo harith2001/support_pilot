@@ -1,0 +1,8 @@
+agent:
+  jwt-secret: test-jwt-secret-value-32b
+
+core:
+  api-key: test-core-key
+
+llm:
+  api-key: ""
