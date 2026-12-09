@@ -49,3 +49,14 @@ Run `curl -X POST http://localhost:8080/api/admin/kb/reindex` when the dev profi
 The confirm path is POST /api/approvals/{id}/confirm.
 The reject path is POST /api/approvals/{id}/reject.
 The idempotency key for a confirmed high-risk tool is the approval id.
+
+# MCP server
+
+Run `mvnw.cmd -pl mcp-server spring-boot:run` on Windows.
+Add `-Dspring-boot.run.profiles=dev` when you start the dev profile.
+MCP server listens on port 8082.
+The token name is `MCP_SERVER_TOKEN`.
+The dev default token is `dev-mcp-token` when `MCP_SERVER_TOKEN` is absent and the profile is `dev`.
+MCP Inspector uses SSE at http://127.0.0.1:8082/sse.
+Send header `Authorization: Bearer dev-mcp-token`.
+Send header `X-Customer-Id` with the customer id.

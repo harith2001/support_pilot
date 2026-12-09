@@ -1,0 +1,5 @@
+mcp:
+  token: ${MCP_SERVER_TOKEN:dev-mcp-token}
+
+core:
+  api-key: ${CORE_API_KEY:dev-core-key}

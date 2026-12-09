@@ -1,0 +1,154 @@
+{
+  "block_sim" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "idempotencyKey" : {
+        "type" : "string",
+        "description" : "Optional idempotency key."
+      },
+      "reason" : {
+        "type" : "string",
+        "description" : "The reason for the SIM block."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "create_ticket" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "idempotencyKey" : {
+        "type" : "string",
+        "description" : "Optional idempotency key."
+      },
+      "category" : {
+        "type" : "string",
+        "description" : "The ticket category."
+      },
+      "summary" : {
+        "type" : "string",
+        "description" : "The ticket summary."
+      },
+      "priority" : {
+        "type" : "string",
+        "description" : "The optional priority."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "get_account_summary" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "get_fee_quote" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "type" : {
+        "type" : "string",
+        "description" : "The transaction type."
+      },
+      "amount" : {
+        "type" : "number",
+        "description" : "The transaction amount."
+      },
+      "destinationCountry" : {
+        "type" : "string",
+        "description" : "The optional destination country."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "get_ticket_status" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "ticketId" : {
+        "type" : "string",
+        "description" : "The ticket id."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "list_transactions" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "fromDate" : {
+        "type" : "string",
+        "description" : "Optional start instant in ISO-8601."
+      },
+      "toDate" : {
+        "type" : "string",
+        "description" : "Optional end instant in ISO-8601."
+      },
+      "type" : {
+        "type" : "string",
+        "description" : "Optional transaction type."
+      },
+      "limit" : {
+        "type" : "integer",
+        "description" : "Optional maximum number of rows. The default is 10. Values above 50 become 50."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  },
+  "raise_dispute" : {
+    "$schema" : "https://json-schema.org/draft/2020-12/schema",
+    "type" : "object",
+    "properties" : {
+      "customerId" : {
+        "type" : "string",
+        "description" : "Optional customer id."
+      },
+      "idempotencyKey" : {
+        "type" : "string",
+        "description" : "Optional idempotency key."
+      },
+      "transactionId" : {
+        "type" : "string",
+        "description" : "The transaction id."
+      },
+      "reason" : {
+        "type" : "string",
+        "description" : "The reason for the dispute."
+      }
+    },
+    "required" : [ ],
+    "additionalProperties" : false
+  }
+}

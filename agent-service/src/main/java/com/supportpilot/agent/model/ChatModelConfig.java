@@ -4,11 +4,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.supportpilot.agent.config.AgentProperties;
 import com.supportpilot.agent.memory.MessageRepository;
 import com.supportpilot.agent.prompt.SystemPrompt;
-import com.supportpilot.agent.tool.AccountTools;
 import com.supportpilot.agent.tool.KnowledgeTools;
+import com.supportpilot.agent.tool.McpToolGateway;
 import com.supportpilot.agent.tool.PersistingToolCallback;
-import com.supportpilot.agent.tool.SupportTools;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.springframework.ai.anthropic.AnthropicChatModel;
@@ -37,14 +36,19 @@ public class ChatModelConfig {
 
   @Bean
   List<ToolCallback> toolCallbacks(
-      AccountTools tools, KnowledgeTools knowledgeTools, SupportTools supportTools, MessageRepository messages) {
-    ToolCallback[] found = MethodToolCallbackProvider.builder()
-        .toolObjects(tools, knowledgeTools, supportTools)
+      McpToolGateway gateway, KnowledgeTools knowledgeTools, MessageRepository messages) {
+    List<ToolCallback> callbacks = new ArrayList<>();
+    ToolCallback[] knowledge = MethodToolCallbackProvider.builder()
+        .toolObjects(knowledgeTools)
         .build()
         .getToolCallbacks();
-    return Arrays.stream(found)
-        .map(callback -> (ToolCallback) new PersistingToolCallback(callback, messages))
-        .toList();
+    for (ToolCallback callback : knowledge) {
+      callbacks.add(new PersistingToolCallback(callback, messages));
+    }
+    for (ToolCallback callback : gateway.pinned()) {
+      callbacks.add(new PersistingToolCallback(callback, messages));
+    }
+    return callbacks;
   }
 
   @Bean

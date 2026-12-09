@@ -186,37 +186,37 @@ Section 7.5 does not give fee_rules rows.
 ## Day 5 — MCP
 
 ### D5-01
-- Status: TODO
+- Status: DONE
 - Task: Create the mcp-server module.
 - Acceptance: The server starts with the Spring AI MCP server starter on HTTP transport and listens on port 8082.
 
 ### D5-02
-- Status: TODO
+- Status: DONE
 - Task: Call core-system from each account tool.
 - Acceptance: The call uses RestClient and header X-API-Key, and the MCP server requires MCP_SERVER_TOKEN.
 
 ### D5-03
-- Status: TODO
+- Status: DONE
 - Task: Move the seven account tools behind MCP.
 - Acceptance: The agent calls get_account_summary, list_transactions, get_fee_quote, get_ticket_status, create_ticket, raise_dispute, and block_sim through MCP, and search_knowledge_base stays inside agent-service.
 
 ### D5-04
-- Status: TODO
+- Status: DONE
 - Task: Add the ToolCallback pinning decorator.
 - Acceptance: The decorator removes customerId from the model schema, injects customerId from the JWT, and sets idempotencyKey on the server.
 
 ### D5-05
-- Status: TODO
+- Status: DONE
 - Task: Add standalone dev identity for MCP Inspector.
 - Acceptance: The dev profile accepts an explicit customerId, and the other profiles reject that path.
 
 ### D5-06
-- Status: TODO
+- Status: DONE
 - Task: Shape each MCP tool result.
 - Acceptance: The JSON limits the row count, truncates memo text to 120 characters, and returns that text in field untrustedText.
 
 ### D5-07
-- Status: TODO
+- Status: DONE
 - Task: Test the MCP server.
 - Acceptance: Unit tests use a mocked core-system, MCP Inspector lists and calls the tools, and a snapshot test covers the tool list and the JSON schemas.
 
@@ -479,3 +479,17 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T14:11:00+05:30 | D4-08 | DOING | DONE | block_sim waits for confirm |
 | 2026-12-09T14:11:00+05:30 | D4-09 | DOING | DONE | Fee, ticket status, and create ticket are wired |
 | 2026-12-09T14:11:00+05:30 | D4-10 | DOING | DONE | Guardrails write the audit log |
+| 2026-12-09T15:03:00+05:30 | D5-01 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-02 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-03 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-04 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-05 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-06 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T15:03:00+05:30 | D5-07 | TODO | DOING | Day 5 slice started |
+| 2026-12-09T16:15:00+05:30 | D5-01 | DOING | DONE | MCP server listens on port 8082 |
+| 2026-12-09T16:15:00+05:30 | D5-02 | DOING | DONE | Account tools call core-system with the API key |
+| 2026-12-09T16:15:00+05:30 | D5-03 | DOING | DONE | The seven account tools go through MCP |
+| 2026-12-09T16:15:00+05:30 | D5-04 | DOING | DONE | The decorator pins customerId and the idempotency key |
+| 2026-12-09T16:15:00+05:30 | D5-05 | DOING | DONE | Only the dev profile accepts the Inspector customer |
+| 2026-12-09T16:15:00+05:30 | D5-06 | DOING | DONE | Memo text is returned as untrustedText |
+| 2026-12-09T16:15:00+05:30 | D5-07 | DOING | DONE | Tests cover the tool list and one HTTP call |

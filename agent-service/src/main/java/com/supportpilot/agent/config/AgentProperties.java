@@ -1,5 +1,6 @@
 package com.supportpilot.agent.config;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -12,20 +13,34 @@ public class AgentProperties {
   private final String llmApiKey;
   private final String llmProvider;
   private final String llmModel;
+  private final String mcpToken;
 
+  public AgentProperties(
+      String jwtSecret,
+      String coreBaseUrl,
+      String coreApiKey,
+      String llmApiKey,
+      String llmProvider,
+      String llmModel) {
+    this(jwtSecret, coreBaseUrl, coreApiKey, llmApiKey, llmProvider, llmModel, "");
+  }
+
+  @Autowired
   public AgentProperties(
       @Value("${agent.jwt-secret:}") String jwtSecret,
       @Value("${core.base-url:http://localhost:8081}") String coreBaseUrl,
       @Value("${core.api-key:}") String coreApiKey,
       @Value("${llm.api-key:}") String llmApiKey,
       @Value("${llm.provider:anthropic}") String llmProvider,
-      @Value("${llm.model:}") String llmModel) {
+      @Value("${llm.model:}") String llmModel,
+      @Value("${mcp.token:}") String mcpToken) {
     this.jwtSecret = jwtSecret;
     this.coreBaseUrl = coreBaseUrl;
     this.coreApiKey = coreApiKey;
     this.llmApiKey = llmApiKey;
     this.llmProvider = llmProvider;
     this.llmModel = llmModel;
+    this.mcpToken = mcpToken;
   }
 
   public String jwtSecret() {
@@ -50,6 +65,10 @@ public class AgentProperties {
 
   public String llmModel() {
     return llmModel;
+  }
+
+  public String mcpToken() {
+    return mcpToken;
   }
 
   @Override

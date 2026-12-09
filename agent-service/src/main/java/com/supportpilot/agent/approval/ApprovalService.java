@@ -8,7 +8,8 @@ import com.supportpilot.agent.chat.ChatResult.ApprovalNotice;
 import com.supportpilot.agent.chat.ChatService;
 import com.supportpilot.agent.chat.ToolLoop;
 import com.supportpilot.agent.memory.MessageRepository;
-import com.supportpilot.agent.tool.CoreClient;
+import com.supportpilot.agent.tool.IdempotencyOverride;
+import com.supportpilot.agent.tool.McpToolGateway;
 import com.supportpilot.agent.web.ApiException;
 import java.time.Duration;
 import java.time.Instant;
@@ -22,13 +23,11 @@ import org.springframework.stereotype.Service;
 public class ApprovalService {
 
   public static final String DECLINED = "The customer declined.";
-  private static final String SIM_NOT_FOUND =
-      "{\"error\":\"SIM_NOT_FOUND\",\"message\":\"The customer has no single SIM.\"}";
 
   private final ApprovalRepository approvals;
   private final AuditRepository audits;
   private final MessageRepository messages;
-  private final CoreClient coreClient;
+  private final McpToolGateway gateway;
   private final ObjectMapper objectMapper;
   private final ToolLoop toolLoop;
 
@@ -36,13 +35,13 @@ public class ApprovalService {
       ApprovalRepository approvals,
       AuditRepository audits,
       MessageRepository messages,
-      CoreClient coreClient,
+      McpToolGateway gateway,
       ObjectMapper objectMapper,
       @Lazy ToolLoop toolLoop) {
     this.approvals = approvals;
     this.audits = audits;
     this.messages = messages;
-    this.coreClient = coreClient;
+    this.gateway = gateway;
     this.objectMapper = objectMapper;
     this.toolLoop = toolLoop;
   }
@@ -92,23 +91,28 @@ public class ApprovalService {
     if (approvals.claim(id, customerId, now) == 0) {
       throw lostClaim(id);
     }
-    Outcome outcome = execute(row.toolName(), args);
-    messages.insertTool(row.conversationId(), outcome.body(), row.toolCallId());
-    audits.insert(
-        row.conversationId(),
-        customerId,
-        row.toolName().toUpperCase(Locale.ROOT),
-        CanonicalJson.json(args),
-        id,
-        outcome.error() ? "ERROR" : "OK");
-    String text = toolLoop.speakOnce(row.conversationId(), customerId);
-    messages.insertAssistant(row.conversationId(), blankToNull(text));
-    String status = "APPROVED";
-    if (!outcome.error()) {
-      approvals.markExecuted(id);
-      status = "EXECUTED";
+    IdempotencyOverride.set(args.path("idempotencyKey").asText());
+    try {
+      Outcome outcome = execute(row.toolName(), args);
+      messages.insertTool(row.conversationId(), outcome.body(), row.toolCallId());
+      audits.insert(
+          row.conversationId(),
+          customerId,
+          row.toolName().toUpperCase(Locale.ROOT),
+          CanonicalJson.json(args),
+          id,
+          outcome.error() ? "ERROR" : "OK");
+      String text = toolLoop.speakOnce(row.conversationId(), customerId);
+      messages.insertAssistant(row.conversationId(), blankToNull(text));
+      String status = "APPROVED";
+      if (!outcome.error()) {
+        approvals.markExecuted(id);
+        status = "EXECUTED";
+      }
+      return new ApprovalResponse(id, status, text == null ? "" : text, ChatService.citationFor(text));
+    } finally {
+      IdempotencyOverride.clear();
     }
-    return new ApprovalResponse(id, status, text == null ? "" : text, ChatService.citationFor(text));
   }
 
   public ApprovalResponse reject(UUID id, String customerId) {
@@ -166,41 +170,15 @@ public class ApprovalService {
   }
 
   private Outcome execute(String tool, JsonNode args) {
-    if ("block_sim".equals(tool)) {
-      return blockSim(args);
+    if (!"block_sim".equals(tool) && !"raise_dispute".equals(tool)) {
+      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool is not approved.\"}", true);
     }
-    if ("raise_dispute".equals(tool)) {
-      return raiseDispute(args);
+    try {
+      String body = gateway.call(tool, objectMapper.writeValueAsString(args));
+      return new Outcome(body, errorBody(body));
+    } catch (Exception ex) {
+      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool call failed.\"}", true);
     }
-    return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool is not approved.\"}", true);
-  }
-
-  private Outcome blockSim(JsonNode args) {
-    String customerId = args.path("customerId").asText();
-    CoreClient.HttpResult listed = coreClient.getPath("/api/v1/customers/" + customerId + "/sims");
-    if (listed.status() >= 400) {
-      return new Outcome(listed.body(), true);
-    }
-    JsonNode sims = readTree(listed.body());
-    if (!sims.isArray() || sims.size() != 1 || sims.get(0).path("id").asText().isBlank()) {
-      return new Outcome(SIM_NOT_FOUND, true);
-    }
-    ObjectNode body = objectMapper.createObjectNode();
-    body.put("customerId", customerId);
-    body.put("reason", args.path("reason").asText());
-    body.put("idempotencyKey", args.path("idempotencyKey").asText());
-    CoreClient.HttpResult blocked = coreClient.postJson("/api/v1/sims/" + sims.get(0).path("id").asText() + "/block", body);
-    return new Outcome(blocked.body(), blocked.status() >= 400);
-  }
-
-  private Outcome raiseDispute(JsonNode args) {
-    ObjectNode body = objectMapper.createObjectNode();
-    body.put("customerId", args.path("customerId").asText());
-    body.put("transactionId", args.path("transactionId").asText());
-    body.put("reason", args.path("reason").asText());
-    body.put("idempotencyKey", args.path("idempotencyKey").asText());
-    CoreClient.HttpResult result = coreClient.postJson("/api/v1/disputes", body);
-    return new Outcome(result.body(), result.status() >= 400);
   }
 
   private JsonNode readArgs(ApprovalRow row) {
@@ -211,11 +189,12 @@ public class ApprovalService {
     }
   }
 
-  private JsonNode readTree(String body) {
+  private boolean errorBody(String body) {
     try {
-      return objectMapper.readTree(body);
+      JsonNode node = objectMapper.readTree(body);
+      return node.isObject() && node.hasNonNull("error");
     } catch (Exception ex) {
-      return objectMapper.createObjectNode();
+      return true;
     }
   }
 

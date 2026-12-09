@@ -8,6 +8,22 @@ spring:
   autoconfigure:
     exclude:
       - org.springframework.ai.model.transformers.autoconfigure.TransformersEmbeddingModelAutoConfiguration
+      - org.springframework.ai.mcp.client.autoconfigure.SseHttpClientTransportAutoConfiguration
+      - org.springframework.ai.mcp.server.autoconfigure.McpServerAutoConfiguration
+      - org.springframework.ai.mcp.server.autoconfigure.McpWebMvcServerAutoConfiguration
+      - org.springframework.ai.mcp.server.autoconfigure.McpWebFluxServerAutoConfiguration
+      - org.springframework.ai.mcp.server.autoconfigure.McpServerObjectMapperAutoConfiguration
+  ai:
+    mcp:
+      client:
+        toolcallback:
+          enabled: false
+        request-timeout: 30s
+        sse:
+          connections:
+            account:
+              url: ${MCP_SERVER_URL:http://127.0.0.1:8082}
+              sse-endpoint: /sse
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/supportpilot}
     username: supportpilot
@@ -29,6 +45,9 @@ llm:
   api-key: ${LLM_API_KEY:}
   provider: ${LLM_PROVIDER:anthropic}
   model: ${LLM_MODEL:}
+
+mcp:
+  token: ${MCP_SERVER_TOKEN:}
 
 rag:
   kb-path: kb

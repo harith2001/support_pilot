@@ -5,7 +5,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.supportpilot.mcp.McpServerApplication;
 import java.util.concurrent.TimeUnit;
+import org.springframework.boot.SpringApplication;
+import org.springframework.context.ConfigurableApplicationContext;
 import okhttp3.mockwebserver.Dispatcher;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
@@ -35,6 +38,7 @@ public abstract class AbstractAgentPostgresTest {
 
   protected static final PostgreSQLContainer<?> POSTGRES;
   protected static final MockWebServer CORE = new MockWebServer();
+  protected static final ConfigurableApplicationContext MCP;
 
   static {
     POSTGRES = new PostgreSQLContainer<>(
@@ -48,6 +52,7 @@ public abstract class AbstractAgentPostgresTest {
     } catch (Exception ex) {
       throw new IllegalStateException("MockWebServer did not start.", ex);
     }
+    MCP = startMcp();
   }
 
   @DynamicPropertySource
@@ -56,6 +61,8 @@ public abstract class AbstractAgentPostgresTest {
     registry.add("spring.datasource.username", POSTGRES::getUsername);
     registry.add("spring.datasource.password", POSTGRES::getPassword);
     registry.add("core.base-url", AbstractAgentPostgresTest::coreBaseUrl);
+    registry.add("spring.ai.mcp.client.sse.connections.account.url", AbstractAgentPostgresTest::mcpUrl);
+    registry.add("mcp.token", () -> "test-mcp-token");
   }
 
   @Autowired
@@ -124,6 +131,34 @@ public abstract class AbstractAgentPostgresTest {
 
   private static MockResponse json(String body) {
     return new MockResponse().setResponseCode(200).addHeader("Content-Type", "application/json").setBody(body);
+  }
+
+  private static ConfigurableApplicationContext startMcp() {
+    SpringApplication application = new SpringApplication(McpServerApplication.class);
+    return application.run(
+        "--server.port=0",
+        "--spring.profiles.active=test",
+        "--spring.main.banner-mode=off",
+        "--spring.ai.mcp.client.enabled=false",
+        "--spring.ai.mcp.server.stdio=false",
+        "--spring.ai.mcp.server.name=supportpilot-mcp",
+        "--spring.ai.mcp.server.type=SYNC",
+        "--mcp.token=test-mcp-token",
+        "--core.api-key=test-core-key",
+        "--core.base-url=" + coreBaseUrl(),
+        "--spring.autoconfigure.exclude="
+            + "org.springframework.ai.model.transformers.autoconfigure.TransformersEmbeddingModelAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.liquibase.LiquibaseAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.security.servlet.SecurityFilterAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration,"
+            + "org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientWebSecurityAutoConfiguration");
+  }
+
+  private static String mcpUrl() {
+    return "http://127.0.0.1:" + MCP.getEnvironment().getProperty("local.server.port");
   }
 
   private static String coreBaseUrl() {

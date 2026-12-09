@@ -3,3 +3,6 @@ agent:
 
 core:
   api-key: ${CORE_API_KEY:dev-core-key}
+
+mcp:
+  token: ${MCP_SERVER_TOKEN:dev-mcp-token}
