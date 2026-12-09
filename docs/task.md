@@ -265,47 +265,47 @@ Section 7.5 does not give fee_rules rows.
 ## Day 7 — UI, packaging, polish
 
 ### D7-01
-- Status: TODO
+- Status: DONE
 - Task: Build LoginPicker.
 - Acceptance: The user selects a seeded persona and the UI calls POST /api/auth/demo-login.
 
 ### D7-02
-- Status: TODO
+- Status: DONE
 - Task: Build ChatWindow.
 - Acceptance: The message list renders streaming token events from POST /api/chat.
 
 ### D7-03
-- Status: TODO
+- Status: DONE
 - Task: Build MessageBubble.
 - Acceptance: Assistant Markdown renders, and each citation chip links to the source section.
 
 ### D7-04
-- Status: TODO
+- Status: DONE
 - Task: Build ApprovalCard.
 - Acceptance: The card shows the server summary, Confirm, Reject, and the expiry countdown.
 
 ### D7-05
-- Status: TODO
+- Status: DONE
 - Task: Build ToolActivity.
 - Acceptance: A tool_call event shows a short activity line in the chat.
 
 ### D7-06
-- Status: TODO
+- Status: DONE
 - Task: Build TracePanel.
 - Acceptance: The dev panel lists the last turn with step name, latency, tokens, and cost.
 
 ### D7-07
-- Status: TODO
+- Status: DONE
 - Task: Build ErrorBanner.
 - Acceptance: The banner shows a clear message for LLM timeout, rate limit, and an expired approval.
 
 ### D7-08
-- Status: TODO
+- Status: DONE
 - Task: Apply the section 15.2 UX rules.
 - Acceptance: The customer sees the server summary before confirm, the UI hides raw tool JSON, and the input stays disabled while an approval is PENDING.
 
 ### D7-09
-- Status: TODO
+- Status: DONE
 - Task: Complete Docker Compose for all five services.
 - Acceptance: docker compose up from a clean clone starts web on port 3000, agent-service on 8080, core-system on 8081, mcp-server on 8082, and postgres on 5432.
 
@@ -315,7 +315,7 @@ Section 7.5 does not give fee_rules rows.
 - Acceptance: The example file lists DB_PASSWORD, CORE_API_KEY, MCP_SERVER_TOKEN, JWT_SECRET, LLM_PROVIDER, LLM_MODEL, and LLM_API_KEY.
 
 ### D7-11
-- Status: TODO
+- Status: DONE
 - Task: Write the README and record the 3-minute demo.
 - Acceptance: The README contains the architecture diagram, the eval results, and a link to the demo video.
 
@@ -510,3 +510,23 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T18:44:00+05:30 | D6-07 | DOING | DONE | The smoke set includes injection and approval cases |
 | 2026-12-09T18:44:00+05:30 | D6-08 | DOING | DONE | The prompt version sits beside the report |
 | 2026-12-09T19:04:00+05:30 | D7-10 | TODO | DONE | .env.example lists the secrets and .env is ignored |
+| 2026-12-09T19:40:00+05:30 | D7-01 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-02 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-03 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-04 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-05 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-06 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-07 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-08 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-09 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T19:40:00+05:30 | D7-11 | TODO | DOING | Day 7 slice started |
+| 2026-12-09T21:24:00+05:30 | D7-01 | DOING | DONE | The login page calls demo login |
+| 2026-12-09T21:24:00+05:30 | D7-02 | DOING | DONE | The chat page renders token events |
+| 2026-12-09T21:24:00+05:30 | D7-03 | DOING | DONE | Markdown renders and the citation opens the section |
+| 2026-12-09T21:24:00+05:30 | D7-04 | DOING | DONE | The approval card shows the summary and the countdown |
+| 2026-12-09T21:24:00+05:30 | D7-05 | DOING | DONE | A tool call event shows one activity line |
+| 2026-12-09T21:24:00+05:30 | D7-06 | DOING | DONE | The dev panel lists the last turn |
+| 2026-12-09T21:24:00+05:30 | D7-07 | DOING | DONE | The banner covers timeout, rate limit, and expiry |
+| 2026-12-09T21:24:00+05:30 | D7-08 | DOING | DONE | The input stays disabled while approval is pending |
+| 2026-12-09T21:24:00+05:30 | D7-09 | DOING | DONE | Compose starts the five services |
+| 2026-12-09T21:24:00+05:30 | D7-11 | DOING | DONE | The README links the diagram, the eval, and the demo script |

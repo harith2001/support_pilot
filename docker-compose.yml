@@ -5,13 +5,77 @@ services:
       POSTGRES_DB: supportpilot
       POSTGRES_USER: ${DB_USER:-supportpilot}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-supportpilot}
-    ports: ["5432:5432"]
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-supportpilot}"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  core-system:
+    build:
+      context: .
+      dockerfile: core-system/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/supportpilot
+      DB_USER: ${DB_USER:-supportpilot}
+      DB_PASSWORD: ${DB_PASSWORD:-supportpilot}
+      CORE_API_KEY: ${CORE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports: ["8081:8081"]
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: mcp-server/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      CORE_BASE_URL: http://core-system:8081
+      CORE_API_KEY: ${CORE_API_KEY}
+      MCP_SERVER_TOKEN: ${MCP_SERVER_TOKEN}
+    depends_on:
+      core-system:
+        condition: service_started
+    ports: ["8082:8082"]
+
+  agent-service:
+    build:
+      context: .
+      dockerfile: agent-service/Dockerfile
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/supportpilot
+      DB_USER: ${DB_USER:-supportpilot}
+      DB_PASSWORD: ${DB_PASSWORD:-supportpilot}
+      CORE_BASE_URL: http://core-system:8081
+      CORE_API_KEY: ${CORE_API_KEY}
+      MCP_SERVER_URL: http://mcp-server:8082
+      MCP_SERVER_TOKEN: ${MCP_SERVER_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+      LLM_PROVIDER: ${LLM_PROVIDER:-anthropic}
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_API_KEY: ${LLM_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mcp-server:
+        condition: service_started
+      core-system:
+        condition: service_started
+    ports: ["${AGENT_PORT:-8080}:8080"]
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      agent-service:
+        condition: service_started
+    ports: ["3000:80"]
 
 volumes:
   pgdata:
