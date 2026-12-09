@@ -310,7 +310,7 @@ Section 7.5 does not give fee_rules rows.
 - Acceptance: docker compose up from a clean clone starts web on port 3000, agent-service on 8080, core-system on 8081, mcp-server on 8082, and postgres on 5432.
 
 ### D7-10
-- Status: TODO
+- Status: DONE
 - Task: Add .env.example and gitignore .env.
 - Acceptance: The example file lists DB_PASSWORD, CORE_API_KEY, MCP_SERVER_TOKEN, JWT_SECRET, LLM_PROVIDER, LLM_MODEL, and LLM_API_KEY.
 
@@ -509,3 +509,4 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T18:44:00+05:30 | D6-06 | DOING | DONE | UNK-001 was the real failure and the fix is recorded |
 | 2026-12-09T18:44:00+05:30 | D6-07 | DOING | DONE | The smoke set includes injection and approval cases |
 | 2026-12-09T18:44:00+05:30 | D6-08 | DOING | DONE | The prompt version sits beside the report |
+| 2026-12-09T19:04:00+05:30 | D7-10 | TODO | DONE | .env.example lists the secrets and .env is ignored |

@@ -14,9 +14,13 @@ Run `./mvnw -pl core-system spring-boot:run` on Linux or macOS.
 
 Add `-Dspring-boot.run.profiles=dev` when you start the dev profile.
 
-The dev API key name is `CORE_API_KEY`.
+Copy `.env.example` to `.env`.
 
-The dev default key is `dev-core-key` when `CORE_API_KEY` is absent and the profile is `dev`.
+The services read secrets from `.env` at startup.
+
+`.env` is not committed.
+
+The dev API key name is `CORE_API_KEY`.
 
 Run `docker compose up -d postgres`.
 
@@ -40,7 +44,7 @@ Agent-service listens on port 8080.
 
 The dev JWT secret name is `JWT_SECRET`.
 
-The dev default JWT secret is `dev-jwt-secret-change-me` when `JWT_SECRET` is absent and the profile is `dev`.
+Set `JWT_SECRET` in `.env`.
 
 On this machine, host port 5432 is Windows PostgreSQL 18. Agent tests use Testcontainers. A manual run must set `DB_URL` to the Compose Postgres.
 
@@ -56,7 +60,7 @@ Run `mvnw.cmd -pl mcp-server spring-boot:run` on Windows.
 Add `-Dspring-boot.run.profiles=dev` when you start the dev profile.
 MCP server listens on port 8082.
 The token name is `MCP_SERVER_TOKEN`.
-The dev default token is `dev-mcp-token` when `MCP_SERVER_TOKEN` is absent and the profile is `dev`.
+Set `MCP_SERVER_TOKEN` in `.env`.
 MCP Inspector uses SSE at http://127.0.0.1:8082/sse.
-Send header `Authorization: Bearer dev-mcp-token`.
+Send header `Authorization: Bearer` plus the `MCP_SERVER_TOKEN` value from `.env`.
 Send header `X-Customer-Id` with the customer id.

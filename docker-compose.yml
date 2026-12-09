@@ -3,12 +3,12 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: supportpilot
-      POSTGRES_USER: supportpilot
+      POSTGRES_USER: ${DB_USER:-supportpilot}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-supportpilot}
     ports: ["5432:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U supportpilot"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-supportpilot}"]
       interval: 5s
       timeout: 3s
       retries: 10

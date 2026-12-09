@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class AgentServiceApplication {
 
   public static void main(String[] args) {
+    EnvFile.load();
     SpringApplication.run(AgentServiceApplication.class, args);
   }
 }
