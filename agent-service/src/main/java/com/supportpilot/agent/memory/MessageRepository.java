@@ -2,6 +2,7 @@ package com.supportpilot.agent.memory;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -49,6 +50,39 @@ public class MessageRepository {
         .param("content", content)
         .param("toolCallId", toolCallId)
         .update();
+  }
+
+  public void deleteLatestUser(UUID conversationId, String content) {
+    jdbc.sql("""
+            DELETE FROM agent.messages
+            WHERE id IN (
+              SELECT id FROM agent.messages
+              WHERE conversation_id = :conversationId AND role = 'USER' AND content = :content
+              ORDER BY id DESC
+              LIMIT 1)
+            """)
+        .param("conversationId", conversationId)
+        .param("content", content)
+        .update();
+  }
+
+  public void updateLatestAssistantContent(UUID conversationId, String content) {
+    var spec = jdbc.sql("""
+            UPDATE agent.messages
+            SET content = :content
+            WHERE id IN (
+              SELECT id FROM agent.messages
+              WHERE conversation_id = :conversationId AND role = 'ASSISTANT'
+              ORDER BY id DESC
+              LIMIT 1)
+            """)
+        .param("conversationId", conversationId);
+    if (content == null) {
+      spec.param("content", null, Types.VARCHAR);
+    } else {
+      spec.param("content", content);
+    }
+    spec.update();
   }
 
   public void insertAssistant(UUID conversationId, String content) {

@@ -171,7 +171,7 @@ class EmptySearchForcesUnknownTest extends AbstractAgentPostgresTest {
 
     @Override
     public ChatOptions getDefaultOptions() {
-      return DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(true).build();
+      return DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(false).build();
     }
 
     private static String queryArguments(String userText) {

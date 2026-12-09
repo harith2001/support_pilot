@@ -43,9 +43,14 @@ public class ChatController {
   private void finish(SseEmitter emitter, ChatService.PreparedChat prepared, String traceId) {
     try {
       ChatResult result = chatService.complete(prepared);
-      sseChatWriter.sendToken(emitter, result.text());
+      if (result.text() != null && !result.text().isBlank()) {
+        sseChatWriter.sendToken(emitter, result.text());
+      }
       if (result.citation() != null) {
         sseChatWriter.sendCitation(emitter, result.citation());
+      }
+      if (result.approval() != null) {
+        sseChatWriter.sendApproval(emitter, result.approval());
       }
       sseChatWriter.sendDone(emitter, traceId);
     } catch (Exception ex) {

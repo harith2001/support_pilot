@@ -2,6 +2,8 @@ package com.supportpilot.agent.model;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.supportpilot.agent.guardrail.GuardrailService;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -54,6 +56,38 @@ public class StubChatModel implements ChatModel {
               queryArguments(userText))));
       return response(message);
     }
+    if (lower.contains("block sim")) {
+      return toolCall("call-block-sim", "block_sim", "{\"reason\":\"the phone was lost\",\"customerId\":\"C-1001\"}");
+    }
+    if (lower.contains("dispute charge")) {
+      return toolCall(
+          "call-raise-dispute",
+          "raise_dispute",
+          "{\"transactionId\":\"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa\",\"reason\":\"duplicate charge\",\"customerId\":\"C-1001\",\"idempotencyKey\":\"model-key\"}");
+    }
+    if (lower.contains("price quote")) {
+      return toolCall(
+          "call-fee-quote",
+          "get_fee_quote",
+          "{\"type\":\"P2P\",\"amount\":25.5,\"destinationCountry\":\"IN\",\"customerId\":\"C-1001\"}");
+    }
+    if (lower.contains("ticket status")) {
+      return toolCall("call-ticket-status", "get_ticket_status", "{\"ticketId\":\"T-1002\",\"customerId\":\"C-1001\"}");
+    }
+    if (lower.contains("create a ticket")) {
+      return toolCall(
+          "call-create-ticket",
+          "create_ticket",
+          "{\"category\":\"GENERAL\",\"summary\":\"The card failed\",\"priority\":\"HIGH\",\"customerId\":\"C-1001\",\"idempotencyKey\":\"model-key\"}");
+    }
+    if (lower.contains("seven tool calls")) {
+      List<AssistantMessage.ToolCall> calls = new ArrayList<>();
+      for (int index = 1; index <= 7; index++) {
+        calls.add(new AssistantMessage.ToolCall(
+            "call-account-" + index, "function", "get_account_summary", "{}"));
+      }
+      return response(new AssistantMessage("", Map.of(), calls));
+    }
     return response(new AssistantMessage("I can help with your account."));
   }
 
@@ -64,7 +98,7 @@ public class StubChatModel implements ChatModel {
 
   @Override
   public ChatOptions getDefaultOptions() {
-    return DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(true).build();
+    return DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(false).build();
   }
 
   public Prompt lastPrompt() {
@@ -74,7 +108,7 @@ public class StubChatModel implements ChatModel {
   private static ChatResponse fromTool(ToolResponseMessage toolResponse) {
     for (ToolResponseMessage.ToolResponse tool : toolResponse.getResponses()) {
       if ("search_knowledge_base".equals(tool.name())) {
-        return response(new AssistantMessage(knowledgeAnswer(tool.responseData())));
+        return response(new AssistantMessage(knowledgeAnswer(GuardrailService.unwrap(tool.responseData()))));
       }
     }
     return response(new AssistantMessage(toolText(toolResponse)));
@@ -131,9 +165,14 @@ public class StubChatModel implements ChatModel {
     StringBuilder text = new StringBuilder();
     for (ToolResponseMessage.ToolResponse response : toolResponse.getResponses()) {
       if (response.responseData() != null) {
-        text.append(response.responseData());
+        text.append(GuardrailService.unwrap(response.responseData()));
       }
     }
     return text.toString();
+  }
+
+  private static ChatResponse toolCall(String id, String name, String arguments) {
+    return response(new AssistantMessage(
+        "", Map.of(), List.of(new AssistantMessage.ToolCall(id, "function", name, arguments))));
   }
 }

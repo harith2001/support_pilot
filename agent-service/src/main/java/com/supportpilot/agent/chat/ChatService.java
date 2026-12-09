@@ -14,8 +14,6 @@ import com.supportpilot.agent.rag.KbSearchSession;
 import com.supportpilot.agent.web.ApiException;
 import java.util.List;
 import java.util.UUID;
-import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.messages.Message;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -27,24 +25,23 @@ public class ChatService {
 
   private final ConversationRepository conversations;
   private final MessageRepository messages;
-  private final MemoryWindow memoryWindow;
-  private final ChatClient chatClient;
-  private final SystemPrompt systemPrompt;
+  private final ToolLoop toolLoop;
   private final ObjectMapper objectMapper;
 
   public ChatService(
       ConversationRepository conversations,
       MessageRepository messages,
       MemoryWindow memoryWindow,
-      ChatClient chatClient,
+      ToolLoop toolLoop,
       SystemPrompt systemPrompt,
       ObjectMapper objectMapper) {
     this.conversations = conversations;
     this.messages = messages;
-    this.memoryWindow = memoryWindow;
-    this.chatClient = chatClient;
-    this.systemPrompt = systemPrompt;
+    this.toolLoop = toolLoop;
     this.objectMapper = objectMapper;
+    if (memoryWindow == null || systemPrompt == null) {
+      throw new IllegalStateException("The chat service is missing.");
+    }
   }
 
   public PreparedChat prepare(String customerId, ChatRequest request) {
@@ -68,18 +65,8 @@ public class ChatService {
   public ChatResult complete(PreparedChat prepared) {
     TurnContext.set(prepared.customerId(), prepared.conversationId());
     try {
-      List<StoredMessage> window = messages.last(prepared.conversationId());
-      List<Message> prior = memoryWindow.toPriorMessages(window.subList(0, window.size() - 1));
-      var spec = chatClient.prompt().system(systemPrompt.text());
-      if (!prior.isEmpty()) {
-        spec = spec.messages(prior);
-      }
-      String answer = spec.user(prepared.message()).call().content();
-      if (KbSearchSession.searchRan() && KbSearchSession.get().isEmpty()) {
-        answer = UNKNOWN_ANSWER;
-      }
-      messages.insertAssistant(prepared.conversationId(), answer);
-      return new ChatResult(answer, citationFrom(answer));
+      ChatResult result = toolLoop.run(prepared.conversationId(), prepared.customerId(), prepared.message());
+      return new ChatResult(result.text(), citationFor(result.text()), result.approval());
     } finally {
       KbSearchSession.clear();
       TurnContext.clear();
@@ -87,6 +74,10 @@ public class ChatService {
   }
 
   public Citation citationFrom(String answer) {
+    return citationFor(answer);
+  }
+
+  public static Citation citationFor(String answer) {
     if (UNKNOWN_ANSWER.equals(answer)) {
       return null;
     }

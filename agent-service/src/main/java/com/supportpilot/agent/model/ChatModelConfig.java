@@ -7,6 +7,7 @@ import com.supportpilot.agent.prompt.SystemPrompt;
 import com.supportpilot.agent.tool.AccountTools;
 import com.supportpilot.agent.tool.KnowledgeTools;
 import com.supportpilot.agent.tool.PersistingToolCallback;
+import com.supportpilot.agent.tool.SupportTools;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +16,7 @@ import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.anthropic.api.AnthropicApi;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.model.tool.DefaultToolCallingChatOptions;
 import org.springframework.ai.model.tool.DefaultToolCallingManager;
 import org.springframework.ai.model.tool.ToolCallingManager;
 import org.springframework.ai.openai.OpenAiChatModel;
@@ -34,9 +36,10 @@ public class ChatModelConfig {
   }
 
   @Bean
-  List<ToolCallback> toolCallbacks(AccountTools tools, KnowledgeTools knowledgeTools, MessageRepository messages) {
+  List<ToolCallback> toolCallbacks(
+      AccountTools tools, KnowledgeTools knowledgeTools, SupportTools supportTools, MessageRepository messages) {
     ToolCallback[] found = MethodToolCallbackProvider.builder()
-        .toolObjects(tools, knowledgeTools)
+        .toolObjects(tools, knowledgeTools, supportTools)
         .build()
         .getToolCallbacks();
     return Arrays.stream(found)
@@ -60,6 +63,7 @@ public class ChatModelConfig {
         .defaultSystem(systemPrompt.text())
         .defaultToolCallbacks(toolCallbacks)
         .defaultToolContext(Map.of("source", "agent"))
+        .defaultOptions(DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(false).build())
         .build();
   }
 
@@ -79,14 +83,14 @@ public class ChatModelConfig {
         .build();
   }
 
-  static OpenAiChatOptions openAiOptions(String model) {
+  public static OpenAiChatOptions openAiOptions(String model) {
     return OpenAiChatOptions.builder()
         .model(model)
         .internalToolExecutionEnabled(false)
         .build();
   }
 
-  static AnthropicChatOptions anthropicOptions(String model) {
+  public static AnthropicChatOptions anthropicOptions(String model) {
     return AnthropicChatOptions.builder()
         .model(model)
         .maxTokens(1024)

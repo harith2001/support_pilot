@@ -15,3 +15,6 @@ databaseChangeLog:
   - include:
       file: 002-rag-schema.yaml
       relativeToChangelogFile: true
+  - include:
+      file: 003-agent-approvals.yaml
+      relativeToChangelogFile: true

@@ -134,52 +134,52 @@ Section 7.5 does not give fee_rules rows.
 ## Day 4 — Approvals and guardrails
 
 ### D4-01
-- Status: TODO
+- Status: DONE
 - Task: Implement the manual tool loop from section 9.5.
 - Acceptance: Internal tool execution is off, and the loop stops after 6 tool calls in one turn.
 
 ### D4-02
-- Status: TODO
+- Status: DONE
 - Task: Add the Liquibase changelog for agent.approvals.
 - Acceptance: The table matches the columns in section 7.3.
 
 ### D4-03
-- Status: TODO
+- Status: DONE
 - Task: Add POST /api/approvals/{id}/confirm and POST /api/approvals/{id}/reject.
 - Acceptance: Confirm runs only the stored arguments for the same customer_id before expires_at, a second confirm is rejected, and reject does not call the tool.
 
 ### D4-04
-- Status: TODO
+- Status: DONE
 - Task: Enforce the section 9.6 approval rules.
 - Acceptance: The row stores args_json and args_hash, the server builds summary from the arguments, the row expires after 5 minutes, and the idempotency key comes from the approval id.
 
 ### D4-05
-- Status: TODO
+- Status: DONE
 - Task: Resume the turn after a decision.
 - Acceptance: Confirm appends a TOOL message with the same tool_call_id and calls the model once more, and reject appends a tool result that the customer declined.
 
 ### D4-06
-- Status: TODO
+- Status: DONE
 - Task: Pin customerId and idempotencyKey on every tool call.
 - Acceptance: The schema shown to the model has no customerId, the service writes customerId from the JWT, and the service creates idempotencyKey.
 
 ### D4-07
-- Status: TODO
+- Status: DONE
 - Task: Apply the READ, LOW_WRITE, and HIGH_WRITE tiers.
 - Acceptance: READ and LOW_WRITE execute in the loop, and HIGH_WRITE saves an approval, emits approval_required, and stops the turn.
 
 ### D4-08
-- Status: TODO
+- Status: DONE
 - Task: Add block_sim and raise_dispute as HIGH_WRITE tools.
 - Acceptance: block_sim does not call core-system before confirm, and a changed args_hash or a reused approval does not execute.
 
 ### D4-09
-- Status: TODO
+- Status: DONE
 - Task: Add get_fee_quote, get_ticket_status, and create_ticket.
 - Acceptance: The first two tools are READ, create_ticket is LOW_WRITE, and all three pin customerId.
 
 ### D4-10
-- Status: TODO
+- Status: DONE
 - Task: Apply the section 9.7 guardrails and write agent.audit_log.
 - Acceptance: Input, prompt, tool, and output checks run on each turn, a blocked call is stored as BLOCKED, and each write inserts one agent.audit_log row with approval_id and result.
 
@@ -459,3 +459,23 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T12:35:00+05:30 | D3-05 | DOING | DONE | Dev reindex rebuilds the chunks |
 | 2026-12-09T12:35:00+05:30 | D3-06 | DOING | DONE | Search uses cosine similarity and top 5 |
 | 2026-12-09T12:35:00+05:30 | D3-07 | DOING | DONE | A covered question cites the source |
+| 2026-12-09T12:48:00+05:30 | D4-01 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-02 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-03 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-04 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-05 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-06 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-07 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-08 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-09 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T12:48:00+05:30 | D4-10 | TODO | DOING | Day 4 slice started |
+| 2026-12-09T14:11:00+05:30 | D4-01 | DOING | DONE | The tool loop stops after six calls |
+| 2026-12-09T14:11:00+05:30 | D4-02 | DOING | DONE | Liquibase creates agent.approvals |
+| 2026-12-09T14:11:00+05:30 | D4-03 | DOING | DONE | Confirm and reject use the stored arguments |
+| 2026-12-09T14:11:00+05:30 | D4-04 | DOING | DONE | The approval hash expires after five minutes |
+| 2026-12-09T14:11:00+05:30 | D4-05 | DOING | DONE | A decision resumes the turn once |
+| 2026-12-09T14:11:00+05:30 | D4-06 | DOING | DONE | The service pins customerId |
+| 2026-12-09T14:11:00+05:30 | D4-07 | DOING | DONE | High-risk tools stop for approval |
+| 2026-12-09T14:11:00+05:30 | D4-08 | DOING | DONE | block_sim waits for confirm |
+| 2026-12-09T14:11:00+05:30 | D4-09 | DOING | DONE | Fee, ticket status, and create ticket are wired |
+| 2026-12-09T14:11:00+05:30 | D4-10 | DOING | DONE | Guardrails write the audit log |

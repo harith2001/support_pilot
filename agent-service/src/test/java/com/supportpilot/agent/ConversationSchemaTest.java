@@ -15,7 +15,7 @@ class ConversationSchemaTest extends AbstractAgentPostgresTest {
 
   @Test
   void agentTablesMatchSection73() {
-    assertEquals(List.of("conversations", "messages"), names("""
+    assertEquals(List.of("approvals", "audit_log", "conversations", "messages"), names("""
         SELECT table_name
         FROM information_schema.tables
         WHERE table_schema = 'agent' AND table_type = 'BASE TABLE'
@@ -49,7 +49,7 @@ class ConversationSchemaTest extends AbstractAgentPostgresTest {
         SELECT table_name
         FROM information_schema.tables
         WHERE table_schema = 'agent'
-          AND table_name IN ('approvals', 'trace_steps', 'audit_log')
+          AND table_name = 'trace_steps'
         """));
     assertEquals(List.of("rag"), names("""
         SELECT schema_name
