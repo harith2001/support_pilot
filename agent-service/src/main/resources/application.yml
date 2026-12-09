@@ -45,6 +45,7 @@ llm:
   api-key: ${LLM_API_KEY:}
   provider: ${LLM_PROVIDER:anthropic}
   model: ${LLM_MODEL:}
+  base-url: ${LLM_BASE_URL:}
   prices:
     stub:
       prompt: 0
