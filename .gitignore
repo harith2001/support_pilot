@@ -6,3 +6,5 @@ target/
 .settings/
 .vscode/
 .env
+node_modules/
+web/dist/

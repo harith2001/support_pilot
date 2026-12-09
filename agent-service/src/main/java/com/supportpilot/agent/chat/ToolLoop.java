@@ -225,6 +225,7 @@ public class ToolLoop {
   }
 
   private String execute(String name, JsonNode args) {
+    ToolCallEvents.running(name);
     return switch (name) {
       case "search_knowledge_base" -> knowledgeTools.searchKnowledgeBase(new KnowledgeQuery(args.path("query").asText("")));
       case "get_account_summary" -> accountTools.getAccountSummary();

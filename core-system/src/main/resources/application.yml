@@ -6,8 +6,8 @@ spring:
     virtual:
       enabled: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/supportpilot
-    username: supportpilot
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/supportpilot}
+    username: ${DB_USER:supportpilot}
     password: "${DB_PASSWORD:supportpilot}"
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
