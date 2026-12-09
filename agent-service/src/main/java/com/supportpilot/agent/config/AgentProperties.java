@@ -14,6 +14,7 @@ public class AgentProperties {
   private final String llmProvider;
   private final String llmModel;
   private final String mcpToken;
+  private final String llmBaseUrl;
 
   public AgentProperties(
       String jwtSecret,
@@ -22,7 +23,7 @@ public class AgentProperties {
       String llmApiKey,
       String llmProvider,
       String llmModel) {
-    this(jwtSecret, coreBaseUrl, coreApiKey, llmApiKey, llmProvider, llmModel, "");
+    this(jwtSecret, coreBaseUrl, coreApiKey, llmApiKey, llmProvider, llmModel, "", "");
   }
 
   @Autowired
@@ -33,7 +34,8 @@ public class AgentProperties {
       @Value("${llm.api-key:}") String llmApiKey,
       @Value("${llm.provider:anthropic}") String llmProvider,
       @Value("${llm.model:}") String llmModel,
-      @Value("${mcp.token:}") String mcpToken) {
+      @Value("${mcp.token:}") String mcpToken,
+      @Value("${llm.base-url:}") String llmBaseUrl) {
     this.jwtSecret = jwtSecret;
     this.coreBaseUrl = coreBaseUrl;
     this.coreApiKey = coreApiKey;
@@ -41,6 +43,7 @@ public class AgentProperties {
     this.llmProvider = llmProvider;
     this.llmModel = llmModel;
     this.mcpToken = mcpToken;
+    this.llmBaseUrl = llmBaseUrl;
   }
 
   public String jwtSecret() {
@@ -69,6 +72,10 @@ public class AgentProperties {
 
   public String mcpToken() {
     return mcpToken;
+  }
+
+  public String llmBaseUrl() {
+    return llmBaseUrl;
   }
 
   @Override

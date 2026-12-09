@@ -77,7 +77,7 @@ public class ChatModelConfig {
     }
     if ("openai".equals(properties.llmProvider())) {
       return OpenAiChatModel.builder()
-          .openAiApi(OpenAiApi.builder().apiKey(properties.llmApiKey()).build())
+          .openAiApi(openAiApi(properties.llmApiKey(), properties.llmBaseUrl()))
           .defaultOptions(openAiOptions(properties.llmModel()))
           .build();
     }
@@ -85,6 +85,14 @@ public class ChatModelConfig {
         .anthropicApi(AnthropicApi.builder().apiKey(properties.llmApiKey()).build())
         .defaultOptions(anthropicOptions(properties.llmModel()))
         .build();
+  }
+
+  public static OpenAiApi openAiApi(String apiKey, String baseUrl) {
+    OpenAiApi.Builder builder = OpenAiApi.builder().apiKey(apiKey);
+    if (baseUrl != null && !baseUrl.isBlank()) {
+      builder.baseUrl(baseUrl);
+    }
+    return builder.build();
   }
 
   public static OpenAiChatOptions openAiOptions(String model) {
