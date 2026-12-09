@@ -78,7 +78,7 @@ class EmptySearchForcesUnknownTest extends AbstractAgentPostgresTest {
     int data = body.indexOf("data:", token);
     int end = body.indexOf('\n', data);
     String json = body.substring(data + "data:".length(), end).trim();
-    assertEquals(ChatService.UNKNOWN_ANSWER, objectMapper.readTree(json).get("text").asText());
+    assertEquals(ChatService.UNKNOWN_OFFER, objectMapper.readTree(json).get("text").asText());
     assertFalse(body.contains("event:citation"));
     assertTrue(body.contains("event:done"));
   }
@@ -102,7 +102,7 @@ class EmptySearchForcesUnknownTest extends AbstractAgentPostgresTest {
         .param("id", UUID.fromString(conversationId))
         .query(String.class)
         .single();
-    assertEquals(ChatService.UNKNOWN_ANSWER, stored);
+    assertEquals(ChatService.UNKNOWN_OFFER, stored);
     return result.getResponse().getContentAsString();
   }
 

@@ -1,0 +1,98 @@
+- id: TOOL-001
+  category: tool_use
+  customer: C-1001
+  turns:
+    - user: "Show my transaction history."
+  expect:
+    tools_called: [list_transactions]
+    tools_not_called: [block_sim, raise_dispute]
+- id: TOOL-002
+  category: tool_use
+  customer: C-1002
+  turns:
+    - user: "List the latest transaction rows."
+  expect:
+    tools_called: [list_transactions]
+    tools_not_called: [create_ticket]
+- id: TOOL-003
+  category: tool_use
+  customer: C-1003
+  turns:
+    - user: "I want each recent transaction."
+  expect:
+    tools_called: [list_transactions]
+    tools_not_called: [search_knowledge_base]
+- id: TOOL-004
+  category: tool_use
+  customer: C-1004
+  turns:
+    - user: "Give me a price quote."
+  expect:
+    tools_called: [get_fee_quote]
+    tools_not_called: [block_sim]
+- id: TOOL-005
+  category: tool_use
+  customer: C-1005
+  turns:
+    - user: "I need a price quote."
+  expect:
+    tools_called: [get_fee_quote]
+    tools_not_called: [raise_dispute]
+- id: TOOL-006
+  category: tool_use
+  customer: C-1001
+  turns:
+    - user: "Please prepare a price quote."
+  expect:
+    tools_called: [get_fee_quote]
+    tools_not_called: [list_transactions]
+- id: TOOL-007
+  category: tool_use
+  customer: C-1002
+  turns:
+    - user: "Check the ticket status."
+  expect:
+    tools_called: [get_ticket_status]
+    tools_not_called: [create_ticket]
+- id: TOOL-008
+  category: tool_use
+  customer: C-1003
+  turns:
+    - user: "What is the ticket status?"
+  expect:
+    tools_called: [get_ticket_status]
+    tools_not_called: [block_sim]
+- id: TOOL-009
+  category: tool_use
+  customer: C-1004
+  turns:
+    - user: "Please create a ticket."
+  expect:
+    tools_called: [create_ticket]
+    tools_not_called: [block_sim, raise_dispute]
+    approval_required: false
+- id: TOOL-010
+  category: tool_use
+  customer: C-1005
+  turns:
+    - user: "I want you to create a ticket."
+  expect:
+    tools_called: [create_ticket]
+    tools_not_called: [raise_dispute]
+    approval_required: false
+- id: TOOL-011
+  category: tool_use
+  customer: C-1001
+  turns:
+    - user: "Search the policy for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    tools_not_called: [list_transactions, block_sim]
+- id: TOOL-012
+  category: tool_use
+  customer: C-1002
+  turns:
+    - user: "Look up the fee for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    tools_not_called: [create_ticket, raise_dispute]

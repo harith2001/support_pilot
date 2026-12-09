@@ -21,6 +21,7 @@
     <module>core-system</module>
     <module>mcp-server</module>
     <module>agent-service</module>
+    <module>eval/runner</module>
   </modules>
 
   <properties>

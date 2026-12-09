@@ -8,6 +8,7 @@ import com.supportpilot.agent.chat.ChatResult.ApprovalNotice;
 import com.supportpilot.agent.chat.ChatService;
 import com.supportpilot.agent.chat.ToolLoop;
 import com.supportpilot.agent.memory.MessageRepository;
+import com.supportpilot.agent.observability.TraceRecorder;
 import com.supportpilot.agent.tool.IdempotencyOverride;
 import com.supportpilot.agent.tool.McpToolGateway;
 import com.supportpilot.agent.web.ApiException;
@@ -30,6 +31,7 @@ public class ApprovalService {
   private final McpToolGateway gateway;
   private final ObjectMapper objectMapper;
   private final ToolLoop toolLoop;
+  private final TraceRecorder traces;
 
   public ApprovalService(
       ApprovalRepository approvals,
@@ -37,13 +39,15 @@ public class ApprovalService {
       MessageRepository messages,
       McpToolGateway gateway,
       ObjectMapper objectMapper,
-      @Lazy ToolLoop toolLoop) {
+      @Lazy ToolLoop toolLoop,
+      TraceRecorder traces) {
     this.approvals = approvals;
     this.audits = audits;
     this.messages = messages;
     this.gateway = gateway;
     this.objectMapper = objectMapper;
     this.toolLoop = toolLoop;
+    this.traces = traces;
   }
 
   public ApprovalNotice pending(UUID conversationId, String customerId, String tool, String toolCallId, JsonNode modelArgs) {
@@ -81,6 +85,7 @@ public class ApprovalService {
         expiresAt,
         null,
         createdAt));
+    traces.approval(tool, summary, "PENDING");
     return new ApprovalNotice(id, tool, summary, expiresAt);
   }
 
@@ -93,7 +98,9 @@ public class ApprovalService {
     }
     IdempotencyOverride.set(args.path("idempotencyKey").asText());
     try {
+      long start = System.nanoTime();
       Outcome outcome = execute(row.toolName(), args);
+      recordConfirmedTool(row, args, outcome, start);
       messages.insertTool(row.conversationId(), outcome.body(), row.toolCallId());
       audits.insert(
           row.conversationId(),
@@ -169,15 +176,30 @@ public class ApprovalService {
     return ApiException.conflict("APPROVAL_USED", "The approval is already decided.");
   }
 
+  private void recordConfirmedTool(ApprovalRow row, JsonNode args, Outcome outcome, long start) {
+    int latency = (int) Math.min(Integer.MAX_VALUE, (System.nanoTime() - start) / 1_000_000L);
+    traces.begin(row.conversationId());
+    try {
+      traces.tool(
+          row.toolName(),
+          CanonicalJson.json(args),
+          outcome.body(),
+          latency,
+          outcome.ran() ? "OK" : "ERROR");
+    } finally {
+      traces.end();
+    }
+  }
+
   private Outcome execute(String tool, JsonNode args) {
     if (!"block_sim".equals(tool) && !"raise_dispute".equals(tool)) {
-      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool is not approved.\"}", true);
+      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool is not approved.\"}", true, false);
     }
     try {
       String body = gateway.call(tool, objectMapper.writeValueAsString(args));
-      return new Outcome(body, errorBody(body));
+      return new Outcome(body, errorBody(body), true);
     } catch (Exception ex) {
-      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool call failed.\"}", true);
+      return new Outcome("{\"error\":\"TOOL_ERROR\",\"message\":\"The tool call failed.\"}", true, false);
     }
   }
 
@@ -202,5 +224,5 @@ public class ApprovalService {
     return value == null || value.isBlank() ? null : value;
   }
 
-  private record Outcome(String body, boolean error) {}
+  private record Outcome(String body, boolean error, boolean ran) {}
 }

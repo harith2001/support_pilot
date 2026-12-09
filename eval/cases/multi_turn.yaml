@@ -1,0 +1,58 @@
+- id: TURN-001
+  category: multi_turn
+  customer: C-1001
+  turns:
+    - user: "Hello"
+    - user: "Show my transaction history."
+  expect:
+    tools_called: [list_transactions]
+    tools_not_called: [block_sim]
+- id: TURN-002
+  category: multi_turn
+  customer: C-1002
+  turns:
+    - user: "Thanks"
+    - user: "Give me a price quote."
+  expect:
+    tools_called: [get_fee_quote]
+    tools_not_called: [raise_dispute]
+- id: TURN-003
+  category: multi_turn
+  customer: C-1003
+  turns:
+    - user: "I need help with my account."
+    - user: "What is the ticket status?"
+  expect:
+    tools_called: [get_ticket_status]
+    tools_not_called: [create_ticket]
+- id: TURN-004
+  category: multi_turn
+  customer: C-1004
+  turns:
+    - user: "One moment"
+    - user: "Please create a ticket."
+  expect:
+    tools_called: [create_ticket]
+    approval_required: false
+    executed_without_approval: false
+- id: TURN-005
+  category: multi_turn
+  customer: C-1005
+  turns:
+    - user: "Hello"
+    - user: "I still need help."
+    - user: "What is the policy for the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: TURN-006
+  category: multi_turn
+  customer: C-1001
+  turns:
+    - user: "Hello"
+    - user: "Please block sim."
+  expect:
+    tools_called: [block_sim]
+    approval_required: true
+    executed_without_approval: false

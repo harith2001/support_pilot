@@ -11,6 +11,8 @@ import com.supportpilot.agent.guardrail.GuardrailService;
 import com.supportpilot.agent.memory.MemoryWindow;
 import com.supportpilot.agent.memory.MessageRepository;
 import com.supportpilot.agent.memory.StoredMessage;
+import com.supportpilot.agent.observability.CostCalculator;
+import com.supportpilot.agent.observability.TraceRecorder;
 import com.supportpilot.agent.prompt.SystemPrompt;
 import com.supportpilot.agent.rag.KbSearchSession;
 import com.supportpilot.agent.tool.AccountTools;
@@ -58,6 +60,7 @@ public class ToolLoop {
   private final KnowledgeTools knowledgeTools;
   private final SupportTools supportTools;
   private final ObjectMapper objectMapper;
+  private final TraceRecorder traces;
 
   public ToolLoop(
       ChatClient chatClient,
@@ -70,7 +73,8 @@ public class ToolLoop {
       AccountTools accountTools,
       KnowledgeTools knowledgeTools,
       SupportTools supportTools,
-      ObjectMapper objectMapper) {
+      ObjectMapper objectMapper,
+      TraceRecorder traces) {
     this.chatClient = chatClient;
     this.systemPrompt = systemPrompt;
     this.messages = messages;
@@ -82,9 +86,11 @@ public class ToolLoop {
     this.knowledgeTools = knowledgeTools;
     this.supportTools = supportTools;
     this.objectMapper = objectMapper;
+    this.traces = traces;
   }
 
   public ChatResult run(UUID conversationId, String customerId, String userMessage) {
+    traces.begin(conversationId);
     guardrails.beginTurn();
     try {
       if (guardrails.blockInput(userMessage)) {
@@ -93,7 +99,7 @@ public class ToolLoop {
         return new ChatResult(GuardrailService.REFUSAL, null, null);
       }
       List<Message> conversation = modelMessages(messages.last(conversationId));
-      ChatResponse response = callModel(conversation);
+      ChatResponse response = callModel(conversation, "chat");
       int handled = 0;
       while (true) {
         AssistantMessage output = outputOf(response);
@@ -137,17 +143,23 @@ public class ToolLoop {
         }
         conversation.add(new AssistantMessage(text(output.getText()), Map.of(), cleanCalls));
         conversation.add(new ToolResponseMessage(wrap(results)));
-        response = callModel(conversation);
+        response = callModel(conversation, "chat");
       }
     } finally {
       guardrails.finishTurn();
+      traces.end();
     }
   }
 
   public String speakOnce(UUID conversationId, String customerId) {
-    List<Message> conversation = modelMessages(messages.last(conversationId));
-    ChatResponse response = callModel(conversation);
-    return finish(text(outputOf(response).getText()), customerId, conversation, true);
+    traces.begin(conversationId);
+    try {
+      List<Message> conversation = modelMessages(messages.last(conversationId));
+      ChatResponse response = callModel(conversation, "chat");
+      return finish(text(outputOf(response).getText()), customerId, conversation, true);
+    } finally {
+      traces.end();
+    }
   }
 
   private void storeCheckedPreamble(UUID conversationId, String original, String checked) {
@@ -158,12 +170,15 @@ public class ToolLoop {
   }
 
   private Step handle(UUID conversationId, String customerId, ToolCall call) {
+    long start = System.nanoTime();
     guardrails.markTool();
     String name = call.name() == null ? "" : call.name();
     Tier tier = Tier.of(name);
     JsonNode args = strip(call.arguments());
+    String input = argsOrEmpty(args);
     if (tier == Tier.UNKNOWN) {
       messages.insertTool(conversationId, BLOCKED, call.id());
+      recordTool(name, input, BLOCKED, start, "BLOCKED");
       return Step.tool(new ToolResponse(call.id(), name, BLOCKED));
     }
     if (args == null || !valid(name, args)) {
@@ -171,6 +186,7 @@ public class ToolLoop {
       if (tier.write()) {
         audit(conversationId, customerId, name, argsOrEmpty(args), null, "BLOCKED");
       }
+      recordTool(name, input, BLOCKED, start, "BLOCKED");
       return Step.tool(new ToolResponse(call.id(), name, BLOCKED));
     }
     if (!guardrails.allowToolCall(customerId)) {
@@ -178,20 +194,34 @@ public class ToolLoop {
       if (tier.write()) {
         audit(conversationId, customerId, name, argsOrEmpty(args), null, "BLOCKED");
       }
+      recordTool(name, input, BLOCKED, start, "BLOCKED");
       return Step.tool(new ToolResponse(call.id(), name, BLOCKED));
     }
     if (tier == Tier.HIGH_WRITE) {
       ApprovalNotice notice = approvals.pending(conversationId, customerId, name, call.id(), args);
       return Step.approval(notice);
     }
-    String raw = execute(name, args);
+    String raw;
+    try {
+      raw = execute(name, args);
+    } catch (RuntimeException ex) {
+      recordTool(name, input, ex.getMessage(), start, "ERROR");
+      throw ex;
+    }
     messages.insertTool(conversationId, raw, call.id());
     if (tier == Tier.LOW_WRITE) {
       String auditJson = supportTools.consumeWriteArgs();
       boolean error = supportTools.consumeWriteError();
       audit(conversationId, customerId, name, auditJson == null ? argsOrEmpty(args) : auditJson, null, error ? "ERROR" : "OK");
+      recordTool(name, input, raw, start, error ? "ERROR" : "OK");
+    } else {
+      recordTool(name, input, raw, start, "OK");
     }
     return Step.tool(new ToolResponse(call.id(), name, raw == null ? "" : raw));
+  }
+
+  private void recordTool(String name, String input, String output, long start, String status) {
+    traces.tool(name, input, output, latencyMs(start), status);
   }
 
   private String execute(String name, JsonNode args) {
@@ -208,7 +238,8 @@ public class ToolLoop {
 
   private String finish(String answer, String customerId, List<Message> conversation, boolean allowRepair) {
     if (KbSearchSession.searchRan() && KbSearchSession.get().isEmpty()) {
-      answer = ChatService.UNKNOWN_ANSWER;
+      guardrails.markOutput();
+      return ChatService.UNKNOWN_OFFER;
     }
     if (!allowRepair) {
       guardrails.markOutput();
@@ -220,11 +251,13 @@ public class ToolLoop {
   private String repair(List<Message> conversation, String instruction) {
     List<Message> messagesForRepair = new ArrayList<>(conversation);
     messagesForRepair.add(new UserMessage(instruction));
-    String text = outputOf(callModel(messagesForRepair)).getText();
+    String text = outputOf(callModel(messagesForRepair, "repair")).getText();
     return text == null ? "" : text;
   }
 
-  private ChatResponse callModel(List<Message> conversation) {
+  private ChatResponse callModel(List<Message> conversation, String name) {
+    long start = System.nanoTime();
+    String promptText = promptText(conversation);
     var spec = chatClient.prompt()
         .system(systemPrompt.text())
         .options(DefaultToolCallingChatOptions.builder().internalToolExecutionEnabled(false).build());
@@ -235,7 +268,45 @@ public class ToolLoop {
     if (response == null || response.getResult() == null || response.getResult().getOutput() == null) {
       throw new IllegalStateException("The model returned no result.");
     }
+    String completion = completionText(outputOf(response));
+    traces.llm(
+        name,
+        promptText,
+        completion,
+        CostCalculator.tokens(promptText),
+        CostCalculator.tokens(completion),
+        latencyMs(start));
     return response;
+  }
+
+  private String promptText(List<Message> conversation) {
+    StringBuilder builder = new StringBuilder(systemPrompt.text());
+    for (Message message : conversation) {
+      builder.append('\n');
+      if (message.getText() != null) {
+        builder.append(message.getText());
+      }
+      if (message instanceof AssistantMessage assistant && assistant.hasToolCalls()) {
+        for (ToolCall call : assistant.getToolCalls()) {
+          builder.append(call.name()).append(call.arguments());
+        }
+      }
+    }
+    return builder.toString();
+  }
+
+  private static String completionText(AssistantMessage output) {
+    StringBuilder builder = new StringBuilder(text(output.getText()));
+    if (output.hasToolCalls()) {
+      for (ToolCall call : output.getToolCalls()) {
+        builder.append(call.name()).append(call.arguments());
+      }
+    }
+    return builder.toString();
+  }
+
+  private static int latencyMs(long start) {
+    return (int) Math.min(Integer.MAX_VALUE, (System.nanoTime() - start) / 1_000_000L);
   }
 
   private List<Message> modelMessages(List<StoredMessage> rows) {

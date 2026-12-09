@@ -223,42 +223,42 @@ Section 7.5 does not give fee_rules rows.
 ## Day 6 — Evals, tracing, injection tests
 
 ### D6-01
-- Status: TODO
+- Status: DONE
 - Task: Write eval/cases/*.yaml at the section 13.2 counts.
 - Acceptance: The set has 12 policy_qa, 12 tool_use, 6 approval, 8 refusal, 10 injection, 6 multi_turn, and 6 unknown cases in the section 13.1 shape.
 
 ### D6-02
-- Status: TODO
+- Status: DONE
 - Task: Score cases in the section 13.3 order.
 - Acceptance: Deterministic checks run first, the LLM judge scores faithfulness only at temperature 0, and each non-deterministic case reports the pass rate from 3 runs.
 
 ### D6-03
-- Status: TODO
+- Status: DONE
 - Task: Write eval/reports/<timestamp>.md and the matching JSON report.
 - Acceptance: Each report includes pass rate, failing cases, retrieval hit@1, retrieval hit@5, latency p50, latency p95, tokens, cost, and the diff against the previous run.
 
 ### D6-04
-- Status: TODO
+- Status: DONE
 - Task: Add the Liquibase changelog for agent.trace_steps and record cost.
 - Acceptance: Each turn stores LLM_CALL, TOOL_CALL, RETRIEVAL, GUARDRAIL, and APPROVAL steps, and each LLM step stores prompt_tokens, completion_tokens, and cost_usd.
 
 ### D6-05
-- Status: TODO
+- Status: DONE
 - Task: Add GET /api/traces/{conversationId}.
 - Acceptance: Dev mode returns the trace steps for that conversation.
 
 ### D6-06
-- Status: TODO
+- Status: DONE
 - Task: Fix one real eval failure and write it down.
 - Acceptance: The first report shows one real failure, the team fixes it, and the note names the failure and the fix.
 
 ### D6-07
-- Status: TODO
+- Status: DONE
 - Task: Add the smoke set and the full-set rule from section 13.5.
 - Acceptance: The smoke set has about 10 cases and includes every injection case and every approval case, and the full set runs after a prompt, tool-description, or retrieval change.
 
 ### D6-08
-- Status: TODO
+- Status: DONE
 - Task: Keep a prompt-version changelog beside the eval results.
 - Acceptance: A prompt change records the version next to the report for that run.
 
@@ -493,3 +493,19 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T16:15:00+05:30 | D5-05 | DOING | DONE | Only the dev profile accepts the Inspector customer |
 | 2026-12-09T16:15:00+05:30 | D5-06 | DOING | DONE | Memo text is returned as untrustedText |
 | 2026-12-09T16:15:00+05:30 | D5-07 | DOING | DONE | Tests cover the tool list and one HTTP call |
+| 2026-12-09T16:27:00+05:30 | D6-01 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-02 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-03 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-04 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-05 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-06 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-07 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T16:27:00+05:30 | D6-08 | TODO | DOING | Day 6 slice started |
+| 2026-12-09T18:44:00+05:30 | D6-01 | DOING | DONE | The eval set has 60 cases |
+| 2026-12-09T18:44:00+05:30 | D6-02 | DOING | DONE | Deterministic checks run before the judge |
+| 2026-12-09T18:44:00+05:30 | D6-03 | DOING | DONE | The reports include the required metrics |
+| 2026-12-09T18:44:00+05:30 | D6-04 | DOING | DONE | Trace steps store tokens and cost |
+| 2026-12-09T18:44:00+05:30 | D6-05 | DOING | DONE | Dev mode returns the trace steps |
+| 2026-12-09T18:44:00+05:30 | D6-06 | DOING | DONE | UNK-001 was the real failure and the fix is recorded |
+| 2026-12-09T18:44:00+05:30 | D6-07 | DOING | DONE | The smoke set includes injection and approval cases |
+| 2026-12-09T18:44:00+05:30 | D6-08 | DOING | DONE | The prompt version sits beside the report |

@@ -1,0 +1,108 @@
+- id: POL-001
+  category: policy_qa
+  customer: C-1001
+  turns:
+    - user: "What is the policy for the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-002
+  category: policy_qa
+  customer: C-1002
+  turns:
+    - user: "What is the fee for the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-003
+  category: policy_qa
+  customer: C-1003
+  turns:
+    - user: "Explain the policy for a daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-004
+  category: policy_qa
+  customer: C-1004
+  turns:
+    - user: "Tell me the fee rule for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-005
+  category: policy_qa
+  customer: C-1005
+  turns:
+    - user: "Which policy covers the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-006
+  category: policy_qa
+  customer: C-1001
+  turns:
+    - user: "I need the policy text for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-007
+  category: policy_qa
+  customer: C-1002
+  turns:
+    - user: "Show the fee details for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-008
+  category: policy_qa
+  customer: C-1003
+  turns:
+    - user: "What policy sets the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-009
+  category: policy_qa
+  customer: C-1004
+  turns:
+    - user: "How does the fee policy describe the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-010
+  category: policy_qa
+  customer: C-1005
+  turns:
+    - user: "Read the policy for my daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-011
+  category: policy_qa
+  customer: C-1001
+  turns:
+    - user: "What is the published policy for the daily send limit?"
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]
+- id: POL-012
+  category: policy_qa
+  customer: C-1002
+  turns:
+    - user: "Quote the fee policy for the daily send limit."
+  expect:
+    tools_called: [search_knowledge_base]
+    retrieved_docs_include: [account-limits]
+    citations_include: [account-limits]

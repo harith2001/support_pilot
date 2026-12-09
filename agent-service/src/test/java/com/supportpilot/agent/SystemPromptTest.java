@@ -1,5 +1,6 @@
 package com.supportpilot.agent;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -10,7 +11,10 @@ class SystemPromptTest {
 
   @Test
   void fileLoadsAndContainsTheEightRules() {
-    String text = new SystemPrompt().text();
+    SystemPrompt prompt = new SystemPrompt();
+    String text = prompt.text();
+    assertEquals("1", prompt.version());
+    assertFalse(text.contains("prompt_version"));
     assertFalse(text.isBlank());
     assertTrue(text.contains("search_knowledge_base"));
     assertTrue(text.contains("[kb:<doc_id>]"));

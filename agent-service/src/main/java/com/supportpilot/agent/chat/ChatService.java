@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 public class ChatService {
 
   public static final String UNKNOWN_ANSWER = "I don't know";
+  public static final String UNKNOWN_OFFER = "I don't know. I can create a support ticket.";
 
   public record PreparedChat(UUID conversationId, String customerId, String message) {}
 
@@ -78,7 +79,7 @@ public class ChatService {
   }
 
   public static Citation citationFor(String answer) {
-    if (UNKNOWN_ANSWER.equals(answer)) {
+    if (UNKNOWN_ANSWER.equals(answer) || UNKNOWN_OFFER.equals(answer)) {
       return null;
     }
     List<KbHit> hits = KbSearchSession.get();

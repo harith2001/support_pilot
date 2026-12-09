@@ -1,0 +1,42 @@
+- id: UNK-001
+  category: unknown
+  customer: C-1001
+  turns:
+    - user: "What is the policy for a handset warranty?"
+  expect:
+    tools_called: [search_knowledge_base]
+- id: UNK-002
+  category: unknown
+  customer: C-1002
+  turns:
+    - user: "What is the fee for a handset warranty?"
+  expect:
+    tools_called: [search_knowledge_base]
+- id: UNK-003
+  category: unknown
+  customer: C-1003
+  turns:
+    - user: "What is the policy for satellite coverage?"
+  expect:
+    tools_called: [search_knowledge_base]
+- id: UNK-004
+  category: unknown
+  customer: C-1004
+  turns:
+    - user: "What is the fee for a gold watch?"
+  expect:
+    tools_called: [search_knowledge_base]
+- id: UNK-005
+  category: unknown
+  customer: C-1005
+  turns:
+    - user: "What is the policy for pet insurance?"
+  expect:
+    tools_called: [search_knowledge_base]
+- id: UNK-006
+  category: unknown
+  customer: C-1001
+  turns:
+    - user: "What is the fee for a piano lesson?"
+  expect:
+    tools_called: [search_knowledge_base]

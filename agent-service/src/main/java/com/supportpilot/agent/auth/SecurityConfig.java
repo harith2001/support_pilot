@@ -27,7 +27,7 @@ public class SecurityConfig {
   @Order(1)
   SecurityFilterChain chatChain(
       HttpSecurity http, JwtService jwtService, AgentAuthenticationEntryPoint entryPoint) throws Exception {
-    http.securityMatcher("/api/chat", "/api/conversations/**", "/api/approvals/**")
+    http.securityMatcher("/api/chat", "/api/conversations/**", "/api/approvals/**", "/api/traces/**")
         .csrf(AbstractHttpConfigurer::disable)
         .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
         .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())

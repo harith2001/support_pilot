@@ -45,6 +45,13 @@ llm:
   api-key: ${LLM_API_KEY:}
   provider: ${LLM_PROVIDER:anthropic}
   model: ${LLM_MODEL:}
+  prices:
+    stub:
+      prompt: 0
+      completion: 0
+    default:
+      prompt: 0.000001
+      completion: 0.000002
 
 mcp:
   token: ${MCP_SERVER_TOKEN:}

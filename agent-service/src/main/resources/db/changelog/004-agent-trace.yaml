@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-agent-trace
+      author: supportpilot
+      changes:
+        - sql:
+            splitStatements: false
+            sql: "CREATE TABLE agent.trace_steps (id BIGSERIAL PRIMARY KEY, trace_id UUID NOT NULL, conversation_id UUID NOT NULL, step_index INT NOT NULL, step_type VARCHAR(16) NOT NULL, name VARCHAR(80) NOT NULL, input_summary TEXT, output_summary TEXT, latency_ms INT, prompt_tokens INT, completion_tokens INT, cost_usd NUMERIC(10,6), status VARCHAR(12) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now())"

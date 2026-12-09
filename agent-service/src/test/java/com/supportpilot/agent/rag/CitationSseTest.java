@@ -49,7 +49,7 @@ class CitationSseTest extends AbstractAgentPostgresTest {
     int token = body.indexOf("event:token");
     int done = body.indexOf("event:done");
     assertTrue(token >= 0 && done > token);
-    assertTrue(body.contains("\"text\":\"I don't know\""));
+    assertTrue(body.contains("\"text\":\"I don't know. I can create a support ticket.\""));
     assertFalse(body.contains("event:citation"));
   }
 

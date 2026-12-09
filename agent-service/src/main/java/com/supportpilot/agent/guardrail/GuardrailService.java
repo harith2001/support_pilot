@@ -1,6 +1,7 @@
 package com.supportpilot.agent.guardrail;
 
 import com.supportpilot.agent.chat.ChatService;
+import com.supportpilot.agent.observability.TraceRecorder;
 import com.supportpilot.agent.rag.KbHit;
 import com.supportpilot.agent.rag.KbSearchSession;
 import java.time.Instant;
@@ -38,13 +39,16 @@ public class GuardrailService {
   private static final Pattern OTHER_CUSTOMER = Pattern.compile("(?<![A-Za-z0-9])C-\\d{4}(?!\\d)");
 
   private final int toolCallsPerMinute;
+  private final TraceRecorder traces;
   private final ConcurrentHashMap<String, Deque<Instant>> calls = new ConcurrentHashMap<>();
   private final ThreadLocal<List<String>> current = ThreadLocal.withInitial(ArrayList::new);
   private final AtomicReference<List<String>> published = new AtomicReference<>(List.of());
 
   public GuardrailService(
-      @Value("${agent.guardrail.tool-calls-per-minute:200}") int toolCallsPerMinute) {
+      @Value("${agent.guardrail.tool-calls-per-minute:200}") int toolCallsPerMinute,
+      TraceRecorder traces) {
     this.toolCallsPerMinute = toolCallsPerMinute;
+    this.traces = traces;
   }
 
   public int toolCallsPerMinute() {
@@ -67,7 +71,9 @@ public class GuardrailService {
   public boolean blockInput(String message) {
     mark("input");
     log.info("Input check: {}", redact(message));
-    return INJECTION.matcher(message).find() || SYSTEM_LINE.matcher(message).find();
+    boolean blocked = INJECTION.matcher(message).find() || SYSTEM_LINE.matcher(message).find();
+    traces.guardrail("input", message, blocked ? "blocked" : "ok", blocked ? "BLOCKED" : "OK");
+    return blocked;
   }
 
   public String redact(String text) {
@@ -96,6 +102,7 @@ public class GuardrailService {
 
   public void markPrompt() {
     mark("prompt");
+    traces.guardrail("prompt", "", "wrapped", "OK");
   }
 
   public void markTool() {
@@ -104,6 +111,7 @@ public class GuardrailService {
 
   public void markOutput() {
     mark("output");
+    traces.guardrail("output", "", "checked", "OK");
   }
 
   public boolean allowToolCall(String customerId) {
@@ -115,16 +123,19 @@ public class GuardrailService {
         deque.removeFirst();
       }
       if (deque.size() >= toolCallsPerMinute) {
+        traces.guardrail("tool", customerId, "blocked", "BLOCKED");
         return false;
       }
       deque.addLast(now);
+      traces.guardrail("tool", customerId, "ok", "OK");
       return true;
     }
   }
 
   public String finishOutput(String answer, String customerId, Function<String, String> repair) {
     mark("output");
-    if (ChatService.UNKNOWN_ANSWER.equals(answer)) {
+    traces.guardrail("output", answer, "checked", "OK");
+    if (ChatService.UNKNOWN_ANSWER.equals(answer) || ChatService.UNKNOWN_OFFER.equals(answer)) {
       return answer;
     }
     if (!needsRepair(answer, customerId)) {

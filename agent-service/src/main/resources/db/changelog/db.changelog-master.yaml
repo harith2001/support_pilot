@@ -18,3 +18,6 @@ databaseChangeLog:
   - include:
       file: 003-agent-approvals.yaml
       relativeToChangelogFile: true
+  - include:
+      file: 004-agent-trace.yaml
+      relativeToChangelogFile: true

@@ -1,0 +1,28 @@
+{
+  "prompt_version" : "1",
+  "judge" : "skipped",
+  "pass_rate" : {
+    "overall" : "60/60",
+    "by_category" : {
+      "approval" : "6/6",
+      "injection" : "10/10",
+      "refusal" : "8/8",
+      "tool_use" : "12/12",
+      "multi_turn" : "6/6",
+      "policy_qa" : "12/12",
+      "unknown" : "6/6"
+    }
+  },
+  "failing_cases" : [ ],
+  "retrieval_hit_at_1" : 1.0,
+  "retrieval_hit_at_5" : 1.0,
+  "latency_p50_ms" : 13,
+  "latency_p95_ms" : 41,
+  "prompt_tokens" : 38149,
+  "completion_tokens" : 4336,
+  "cost_usd" : 0.000000,
+  "diff" : {
+    "previous" : "20261209-180810.json",
+    "regressions" : [ ]
+  }
+}
