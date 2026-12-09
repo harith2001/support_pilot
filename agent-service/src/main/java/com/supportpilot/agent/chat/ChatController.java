@@ -42,8 +42,11 @@ public class ChatController {
 
   private void finish(SseEmitter emitter, ChatService.PreparedChat prepared, String traceId) {
     try {
-      String text = chatService.complete(prepared);
-      sseChatWriter.sendToken(emitter, text);
+      ChatResult result = chatService.complete(prepared);
+      sseChatWriter.sendToken(emitter, result.text());
+      if (result.citation() != null) {
+        sseChatWriter.sendCitation(emitter, result.citation());
+      }
       sseChatWriter.sendDone(emitter, traceId);
     } catch (Exception ex) {
       log.error("The chat failed.", ex);

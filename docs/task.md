@@ -97,37 +97,37 @@ Section 7.5 does not give fee_rules rows.
 ## Day 3 — RAG
 
 ### D3-01
-- Status: DOING
+- Status: DONE
 - Task: Write the 15 knowledge files under kb/.
 - Acceptance: The files use doc_id values fees-limits, international-transfer, dispute-process, double-charge, sim-lost-stolen, sim-swap-security, kyc-tiers, account-limits, failed-transactions, data-roaming, bill-payments, fraud-awareness, complaints-sla, account-closure, and privacy-statement, each with front matter doc_id, title, version, and effective_date.
 
 ### D3-02
-- Status: DOING
+- Status: DONE
 - Task: Add the three knowledge traps from section 11.1.
 - Acceptance: Two documents share one fact, one document records an effective-date change, and one tested topic has no document.
 
 ### D3-03
-- Status: DOING
+- Status: DONE
 - Task: Add the Liquibase changelog for the section 7.4 RAG DDL.
 - Acceptance: The database has extension vector, schema rag, table rag.kb_chunks, and index ix_kb_chunks_embedding.
 
 ### D3-04
-- Status: DOING
+- Status: DONE
 - Task: Build the ingestion pipeline.
 - Acceptance: The job splits each file by heading and then to 500–800 tokens with 10–15 percent overlap, stores metadata doc_id, title, section, version, and source_file, embeds with MiniLM at 384 dimensions, and runs when rag.kb_chunks is empty.
 
 ### D3-05
-- Status: DOING
+- Status: DONE
 - Task: Add POST /api/admin/kb/reindex.
 - Acceptance: The dev-mode path rebuilds rag.kb_chunks from kb/.
 
 ### D3-06
-- Status: DOING
+- Status: DONE
 - Task: Add tool search_knowledge_base.
 - Acceptance: Retrieval uses cosine similarity, the HNSW index, topK 5, and a start threshold of 0.5, and the tool returns chunk text, doc_id, section, and score as untrusted data.
 
 ### D3-07
-- Status: DOING
+- Status: DONE
 - Task: Return citations and the unknown-topic answer.
 - Acceptance: A covered policy question cites the source document, and a topic with no document returns "I don't know".
 
@@ -452,3 +452,10 @@ Section 7.5 does not give fee_rules rows.
 | 2026-12-09T11:22:00+05:30 | D3-05 | TODO | DOING | Day 3 slice started |
 | 2026-12-09T11:22:00+05:30 | D3-06 | TODO | DOING | Day 3 slice started |
 | 2026-12-09T11:22:00+05:30 | D3-07 | TODO | DOING | Day 3 slice started |
+| 2026-12-09T12:35:00+05:30 | D3-01 | DOING | DONE | Knowledge files use the 15 doc ids |
+| 2026-12-09T12:35:00+05:30 | D3-02 | DOING | DONE | The three knowledge traps are in the files |
+| 2026-12-09T12:35:00+05:30 | D3-03 | DOING | DONE | Liquibase creates the vector schema |
+| 2026-12-09T12:35:00+05:30 | D3-04 | DOING | DONE | Ingestion chunks and embeds the files |
+| 2026-12-09T12:35:00+05:30 | D3-05 | DOING | DONE | Dev reindex rebuilds the chunks |
+| 2026-12-09T12:35:00+05:30 | D3-06 | DOING | DONE | Search uses cosine similarity and top 5 |
+| 2026-12-09T12:35:00+05:30 | D3-07 | DOING | DONE | A covered question cites the source |

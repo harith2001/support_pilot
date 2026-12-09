@@ -5,6 +5,7 @@ import com.supportpilot.agent.config.AgentProperties;
 import com.supportpilot.agent.memory.MessageRepository;
 import com.supportpilot.agent.prompt.SystemPrompt;
 import com.supportpilot.agent.tool.AccountTools;
+import com.supportpilot.agent.tool.KnowledgeTools;
 import com.supportpilot.agent.tool.PersistingToolCallback;
 import java.util.Arrays;
 import java.util.List;
@@ -33,8 +34,11 @@ public class ChatModelConfig {
   }
 
   @Bean
-  List<ToolCallback> toolCallbacks(AccountTools tools, MessageRepository messages) {
-    ToolCallback[] found = MethodToolCallbackProvider.builder().toolObjects(tools).build().getToolCallbacks();
+  List<ToolCallback> toolCallbacks(AccountTools tools, KnowledgeTools knowledgeTools, MessageRepository messages) {
+    ToolCallback[] found = MethodToolCallbackProvider.builder()
+        .toolObjects(tools, knowledgeTools)
+        .build()
+        .getToolCallbacks();
     return Arrays.stream(found)
         .map(callback -> (ToolCallback) new PersistingToolCallback(callback, messages))
         .toList();

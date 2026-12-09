@@ -11,6 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -33,6 +34,12 @@ public class GlobalExceptionHandler {
   ResponseEntity<ApiError> handleBadRequest(Exception ex, HttpServletRequest request) {
     return ResponseEntity.badRequest()
         .body(new ApiError("VALIDATION_ERROR", INVALID_REQUEST, traceId(request)));
+  }
+
+  @ExceptionHandler(NoResourceFoundException.class)
+  ResponseEntity<ApiError> handleMissing(NoResourceFoundException ex, HttpServletRequest request) {
+    return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        .body(new ApiError("NOT_FOUND", "The page is missing.", traceId(request)));
   }
 
   @ExceptionHandler(Exception.class)

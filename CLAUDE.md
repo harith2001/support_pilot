@@ -43,3 +43,5 @@ The dev JWT secret name is `JWT_SECRET`.
 The dev default JWT secret is `dev-jwt-secret-change-me` when `JWT_SECRET` is absent and the profile is `dev`.
 
 On this machine, host port 5432 is Windows PostgreSQL 18. Agent tests use Testcontainers. A manual run must set `DB_URL` to the Compose Postgres.
+
+Run `curl -X POST http://localhost:8080/api/admin/kb/reindex` when the dev profile is active.

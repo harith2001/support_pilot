@@ -1,6 +1,7 @@
 package com.supportpilot.agent.chat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.supportpilot.agent.rag.Citation;
 import java.io.IOException;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -16,6 +17,10 @@ public class SseChatWriter {
 
   public void sendToken(SseEmitter emitter, String text) throws IOException {
     emitter.send(SseEmitter.event().name("token").data(objectMapper.writeValueAsString(new TokenFrame(text))));
+  }
+
+  public void sendCitation(SseEmitter emitter, Citation citation) throws IOException {
+    emitter.send(SseEmitter.event().name("citation").data(objectMapper.writeValueAsString(citation)));
   }
 
   public void sendDone(SseEmitter emitter, String traceId) throws IOException {

@@ -8,6 +8,9 @@ import com.supportpilot.agent.memory.MessageRepository;
 import com.supportpilot.agent.memory.StoredMessage;
 import com.supportpilot.agent.memory.TurnContext;
 import com.supportpilot.agent.prompt.SystemPrompt;
+import com.supportpilot.agent.rag.Citation;
+import com.supportpilot.agent.rag.KbHit;
+import com.supportpilot.agent.rag.KbSearchSession;
 import com.supportpilot.agent.web.ApiException;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +20,8 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class ChatService {
+
+  public static final String UNKNOWN_ANSWER = "I don't know";
 
   public record PreparedChat(UUID conversationId, String customerId, String message) {}
 
@@ -60,7 +65,7 @@ public class ChatService {
     return new PreparedChat(conversationId, customerId, message);
   }
 
-  public String complete(PreparedChat prepared) {
+  public ChatResult complete(PreparedChat prepared) {
     TurnContext.set(prepared.customerId(), prepared.conversationId());
     try {
       List<StoredMessage> window = messages.last(prepared.conversationId());
@@ -70,11 +75,31 @@ public class ChatService {
         spec = spec.messages(prior);
       }
       String answer = spec.user(prepared.message()).call().content();
+      if (KbSearchSession.searchRan() && KbSearchSession.get().isEmpty()) {
+        answer = UNKNOWN_ANSWER;
+      }
       messages.insertAssistant(prepared.conversationId(), answer);
-      return answer;
+      return new ChatResult(answer, citationFrom(answer));
     } finally {
+      KbSearchSession.clear();
       TurnContext.clear();
     }
+  }
+
+  public Citation citationFrom(String answer) {
+    if (UNKNOWN_ANSWER.equals(answer)) {
+      return null;
+    }
+    List<KbHit> hits = KbSearchSession.get();
+    if (hits.isEmpty()) {
+      return null;
+    }
+    KbHit first = hits.get(0);
+    String marker = "[kb:" + first.docId() + "]";
+    if (answer != null && answer.contains(marker)) {
+      return new Citation(first.docId(), first.section(), first.title());
+    }
+    return null;
   }
 
   public ConversationResponse history(UUID id, String customerId) {

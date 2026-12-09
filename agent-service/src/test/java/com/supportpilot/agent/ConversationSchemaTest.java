@@ -51,10 +51,11 @@ class ConversationSchemaTest extends AbstractAgentPostgresTest {
         WHERE table_schema = 'agent'
           AND table_name IN ('approvals', 'trace_steps', 'audit_log')
         """));
-    assertEquals(List.of(), names("""
+    assertEquals(List.of("rag"), names("""
         SELECT schema_name
         FROM information_schema.schemata
         WHERE schema_name IN ('rag', 'core')
+        ORDER BY schema_name
         """));
   }
 

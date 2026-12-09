@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-rag-schema
+      author: supportpilot
+      changes:
+        - sql:
+            splitStatements: false
+            sql: "CREATE EXTENSION IF NOT EXISTS vector"
+        - sql:
+            splitStatements: false
+            sql: "CREATE SCHEMA IF NOT EXISTS rag"
+        - sql:
+            splitStatements: false
+            sql: "CREATE TABLE rag.kb_chunks (id UUID PRIMARY KEY, content TEXT NOT NULL, metadata JSONB NOT NULL, embedding VECTOR(384))"
+        - sql:
+            splitStatements: false
+            sql: "CREATE INDEX ix_kb_chunks_embedding ON rag.kb_chunks USING hnsw (embedding vector_cosine_ops)"
